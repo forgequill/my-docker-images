@@ -176,6 +176,7 @@ fallback-version = "0.0.0"
 # Xray remediation floors for runtime dependencies supplied transitively.
 [tool.uv]
 constraint-dependencies = [
+    "filelock>=4.3.3",
     "authlib>=1.9.5,<2.0.0",
     "certifi>=2026.10.23",
     "dnspython>=2.9.2,<3.0.0; python_full_version >= '3.11'",
