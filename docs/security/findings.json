@@ -12154,12 +12154,12 @@
           "cwe": [
             "CWE-78"
           ],
-          "installed_version": "4.14.2",
+          "installed_version": "4.16.0",
           "infected_range": "4.5.0 ≤ Version ≤ 4.16.0",
           "fix_version": null,
-          "source_component_id": "pypi://anyio:4.14.2",
+          "source_component_id": "pypi://anyio:4.16.0",
           "source_id": "pypi://anyio",
-          "component_physical_path": "sha256__576ebeb4ce8af2d52a9f2b3ff8d101792a6df3ab51ca7d620efcd1a7932f209b.tar.gz/app/.venv/lib/python3.14/site-packages/anyio-4.14.2.dist-info/anyio:4.14.2",
+          "component_physical_path": "sha256__576ebeb4ce8af2d52a9f2b3ff8d101792a6df3ab51ca7d620efcd1a7932f209b.tar.gz/app/.venv/lib/python3.14/site-packages/anyio-4.16.0.dist-info/anyio:4.16.0",
           "applicability": "Not Covered",
           "summary": "AnyIO runs a single `PathLike` command through the shell, so an untrusted path component is command injection"
         },
