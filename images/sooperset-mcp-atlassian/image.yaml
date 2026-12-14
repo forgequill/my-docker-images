@@ -1,6 +1,6 @@
 name: sooperset-mcp-atlassian
 upstream_version: 0.24.10
-revision: 1
+revision: 2
 build_args: {}
 publish:
   ghcr: true

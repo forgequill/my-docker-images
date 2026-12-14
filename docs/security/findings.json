@@ -11750,6 +11750,389 @@
           "applicability": "Not Covered"
         }
       ]
+    },
+    {
+      "id": "sooperset-mcp-atlassian-xray-20261214",
+      "image": "sooperset-mcp-atlassian",
+      "tag": null,
+      "digest": null,
+      "finding_count": 18,
+      "source": "User Xray CSV, layer identity only",
+      "source_sha256": "0029ec134ba8a6cd25f5c6b61f5c81d8157756717fbc40ae21ab219a29613122",
+      "observations": [
+        {
+          "cve": "XRAY-1170984",
+          "xray_id": "XRAY-1170984",
+          "component": "anyio",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "cwe": [
+            "CWE-78"
+          ],
+          "installed_version": "4.14.2",
+          "infected_range": "4.5.0 ≤ Version ≤ 4.16.0",
+          "fix_version": null,
+          "source_component_id": "pypi://anyio:4.14.2",
+          "source_id": "pypi://anyio",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/anyio-4.14.2.dist-info/anyio:4.14.2",
+          "applicability": "Not Covered",
+          "summary": "AnyIO runs a single `PathLike` command through the shell, so an untrusted path component is command injection"
+        },
+        {
+          "cve": "XRAY-1168942",
+          "xray_id": "XRAY-1168942",
+          "component": "soupsieve",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cwe": [
+            "CWE-407",
+            "CWE-400"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "2.0 ≤ Version < 4.1.2",
+          "fix_version": "4.1.2",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "soupsieve matches a `:lang()` selector in time quadratic in the size of the document being searched, so a 136 KB document takes 20.8 seconds of CPU to match"
+        },
+        {
+          "cve": "XRAY-1166131",
+          "xray_id": "XRAY-1166131",
+          "component": "Authlib",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cwe": [
+            "CWE-770",
+            "CWE-400"
+          ],
+          "installed_version": "1.9.5",
+          "infected_range": "1.0.0 ≤ Version < 1.9.7",
+          "fix_version": "1.9.7",
+          "source_component_id": "pypi://Authlib:1.9.5",
+          "source_id": "pypi://Authlib",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/authlib-1.9.5.dist-info/Authlib:1.9.5",
+          "applicability": "Not Covered",
+          "summary": "authlib.jose: unbounded JWE JSON `recipients` array forces one RSA private-key decryption per entry (CPU DoS)"
+        },
+        {
+          "cve": "XRAY-1165256",
+          "xray_id": "XRAY-1165256",
+          "component": "soupsieve",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cwe": [
+            "CWE-400",
+            "CWE-407"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.1.1",
+          "fix_version": "4.1.1",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "CPU denial of service: nested :nth-last-child(An+B of S) defeats the nth cache, O(n^k) matching (112-byte selector + 1.3 KB document = ~4 min CPU)"
+        },
+        {
+          "cve": "XRAY-1179975",
+          "xray_id": "XRAY-1179975",
+          "component": "lxml",
+          "severity": "Medium",
+          "cvss": 6.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:H",
+          "cwe": [
+            "CWE-400",
+            "CWE-125",
+            "CWE-200"
+          ],
+          "installed_version": "6.1.2",
+          "infected_range": "6.0.0 ≤ Version < 6.2.0",
+          "fix_version": "6.2.0",
+          "source_component_id": "pypi://lxml:6.1.2",
+          "source_id": "pypi://lxml",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/lxml-6.1.2.dist-info/lxml:6.1.2",
+          "applicability": "Not Covered",
+          "summary": "lxml: CDATA ending in `]` causes out-of-bounds read, SIGSEGV and heap disclosure in `xmlfile()` / `htmlfile()`"
+        },
+        {
+          "cve": "XRAY-1172858",
+          "xray_id": "XRAY-1172858",
+          "component": "fastmcp",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-362",
+            "CWE-367"
+          ],
+          "installed_version": "3.4.11",
+          "infected_range": "2.13.0 ≤ Version < 4.2.4",
+          "fix_version": "4.2.4",
+          "source_component_id": "pypi://fastmcp:3.4.11",
+          "source_id": "pypi://fastmcp",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/fastmcp-3.4.11.dist-info/fastmcp:3.4.11",
+          "applicability": "Not Covered",
+          "summary": "OAuthProxy redeems one authorization code more than once under concurrency"
+        },
+        {
+          "cve": "XRAY-1172239",
+          "xray_id": "XRAY-1172239",
+          "component": "soupsieve",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-407"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.1.3",
+          "fix_version": "4.1.3",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "Quadratic-time (O(n^2)) CPU denial of service in the of-type nth selector family (:first-of-type/:last-of-type/:only-of-type/:nt"
+        },
+        {
+          "cve": "XRAY-1167752",
+          "xray_id": "XRAY-1167752",
+          "component": "Authlib",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-288",
+            "CWE-287"
+          ],
+          "installed_version": "1.9.5",
+          "infected_range": "1.0.0 ≤ Version < 1.9.9",
+          "fix_version": "1.9.9",
+          "source_component_id": "pypi://Authlib:1.9.5",
+          "source_id": "pypi://Authlib",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/authlib-1.9.5.dist-info/Authlib:1.9.5",
+          "applicability": "Not Covered",
+          "summary": "Confidential clients can authenticate with their client_id only on endpoints that accept the none method"
+        },
+        {
+          "cve": "XRAY-1166130",
+          "xray_id": "XRAY-1166130",
+          "component": "Authlib",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N",
+          "cwe": [
+            "CWE-327",
+            "CWE-347"
+          ],
+          "installed_version": "1.9.5",
+          "infected_range": "1.0.0 ≤ Version < 1.9.8",
+          "fix_version": "1.9.8",
+          "source_component_id": "pypi://Authlib:1.9.5",
+          "source_id": "pypi://Authlib",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/authlib-1.9.5.dist-info/Authlib:1.9.5",
+          "applicability": "Not Covered",
+          "summary": "authlib.jose ECDH-1PU+A*KW: decryption accepts any \"enc\", so a co-recipient can forge messages that other recipients accept as sent by the original sender"
+        },
+        {
+          "cve": "XRAY-1166129",
+          "xray_id": "XRAY-1166129",
+          "component": "Authlib",
+          "severity": "Medium",
+          "cvss": 6.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
+          "cwe": [
+            "CWE-347",
+            "CWE-287"
+          ],
+          "installed_version": "1.9.5",
+          "infected_range": "< 1.9.8",
+          "fix_version": "1.9.8",
+          "source_component_id": "pypi://Authlib:1.9.5",
+          "source_id": "pypi://Authlib",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/authlib-1.9.5.dist-info/Authlib:1.9.5",
+          "applicability": "Not Covered",
+          "summary": "OAuth 1.0 server accepts HMAC-SHA1 / PLAINTEXT signatures made with an empty client secret, allowing impersonation of RSA-SHA1 clients"
+        },
+        {
+          "cve": "XRAY-1165277",
+          "xray_id": "XRAY-1165277",
+          "component": "Authlib",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-345"
+          ],
+          "installed_version": "1.9.5",
+          "infected_range": "1.9.0 ≤ Version < 1.9.6",
+          "fix_version": "1.9.6",
+          "source_component_id": "pypi://Authlib:1.9.5",
+          "source_id": "pypi://Authlib",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/authlib-1.9.5.dist-info/Authlib:1.9.5",
+          "applicability": "Not Covered",
+          "summary": "IDJAGGrant accepts a key-bound ID-JAG without proof of possession"
+        },
+        {
+          "cve": "CVE-2026-126360",
+          "xray_id": "XRAY-1161919",
+          "component": "opentelemetry-api",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-1333"
+          ],
+          "installed_version": "1.45.1",
+          "infected_range": "≤ 1.45.1",
+          "fix_version": "1.45.2",
+          "source_component_id": "pypi://opentelemetry-api:1.45.1",
+          "source_id": "pypi://opentelemetry-api",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/opentelemetry_api-1.45.1.dist-info/opentelemetry-api:1.45.1",
+          "applicability": "Not Covered",
+          "summary": "OpenTelemetry Python provides the Python API and SDK for OpenTelemetry. Prior to 1.45.2, TraceContextTextMapPropagator.extract() in opentelemetry-api can perform quadratic-time regular-expression backtracking on a malformed traceparent value containing a trace-context prefix, a long whitespace sequence, and an embedded newline. Exploitation requires an attacker-controlled carrier that preserves embedded newlines and permits a sufficiently large value, because conforming HTTP header values cannot contain embedded newlines. JSON-based carriers, including applicable MCP request metadata integrations, can preserve the required newline depending on the SDK, instrumentation, and message-size limits. Parsing on an asynchronous server's event-loop thread can consume excessive CPU and delay unrelated requests, while the advisory does not establish disclosure, modification, or code execution. This issue is fixed in version 1.45.2."
+        },
+        {
+          "cve": "XRAY-1161910",
+          "xray_id": "XRAY-1161910",
+          "component": "pymdown-extensions",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-1333",
+            "CWE-400"
+          ],
+          "installed_version": "12.0",
+          "infected_range": "< 13.0",
+          "fix_version": "13.0",
+          "source_component_id": "pypi://pymdown-extensions:12.0",
+          "source_id": "pypi://pymdown-extensions",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/pymdown_extensions-12.0.dist-info/pymdown-extensions:12.0",
+          "applicability": "Not Covered",
+          "summary": "Critic extension: quadratic and cubic processing time on unclosed CriticMarkup"
+        },
+        {
+          "cve": "XRAY-1161905",
+          "xray_id": "XRAY-1161905",
+          "component": "pymdown-extensions",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-407",
+            "CWE-400"
+          ],
+          "installed_version": "12.0",
+          "infected_range": "12.0 ≤ Version < 12.1",
+          "fix_version": "12.1",
+          "source_component_id": "pypi://pymdown-extensions:12.0",
+          "source_id": "pypi://pymdown-extensions",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/pymdown_extensions-12.0.dist-info/pymdown-extensions:12.0",
+          "applicability": "Not Covered",
+          "summary": "Quadratic-time denial of service in pymdownx caret, tilde, and mark delimiter processing"
+        },
+        {
+          "cve": "XRAY-1161904",
+          "xray_id": "XRAY-1161904",
+          "component": "soupsieve",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-1333",
+            "CWE-400"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.1",
+          "fix_version": "4.1",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "Quadratic CPU time in attribute selectors *= and $= (unanchored regex with near-match values)"
+        },
+        {
+          "cve": "CVE-2026-126189",
+          "xray_id": "XRAY-1161903",
+          "component": "soupsieve",
+          "severity": "Medium",
+          "cvss": 5.3,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-407"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.0.1",
+          "fix_version": "4.0.1",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "Soup Sieve is a CSS selector library designed to be used with Beautiful Soup 4. Prior to 4.0.1, Soup Sieve repeatedly searches descendant subtrees for each candidate evaluated by :has() and repeatedly reevaluates a parent containing :has(> ...) for each child, causing quadratic matching on deeply nested or wide attacker-influenced HTML or XML. Applications using ordinary fixed selectors through select(), select_one(), or Beautiful Soup CSS APIs against untrusted documents can have a worker occupied for seconds or minutes, while applications that process only trusted documents are not affected. Selectors compiled with NOCACHE continue to use the old uncached behavior. This issue is fixed in version 4.0.1."
+        },
+        {
+          "cve": "XRAY-1172240",
+          "xray_id": "XRAY-1172240",
+          "component": "soupsieve",
+          "severity": "Low",
+          "cvss": 3.7,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cwe": [
+            "CWE-407"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.1.3",
+          "fix_version": "4.1.3",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "`:lang()` checks every value of its list against every element"
+        },
+        {
+          "cve": "XRAY-1168925",
+          "xray_id": "XRAY-1168925",
+          "component": "soupsieve",
+          "severity": "Low",
+          "cvss": 3.7,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cwe": [
+            "CWE-180"
+          ],
+          "installed_version": "4.0",
+          "infected_range": "< 4.1.2",
+          "fix_version": "4.1.2",
+          "source_component_id": "pypi://soupsieve:4.0",
+          "source_id": "pypi://soupsieve",
+          "component_physical_path": "sha256__26b85f2efe9459eba0b85cc2479abef3954670fa590eeaf2e51ca0bc03bc8db5.tar.gz/app/.venv/lib/python3.14/site-packages/soupsieve-4.0.dist-info/soupsieve:4.0",
+          "applicability": "Not Covered",
+          "summary": "`ignore` does not disallow a pseudo-class whose name is written with a CSS escape"
+        }
+      ]
     }
   ],
   "component_treatments": {
@@ -19189,7 +19572,7 @@
       ],
       "reported_fix_version": null,
       "reported_installed_version": "4.14.2",
-      "last_reviewed": "2026-12-10",
+      "last_reviewed": "2026-12-14",
       "tracker_url": "https://github.com/agronholm/anyio/commit/71f5af9dbdc5b4e44a3b665270ff036197187b6a",
       "official_fixed_version": null,
       "patch_sha256": "bc9b81020782d9580813a13deba651e098af8e39b5089631f9f9e657b03df8b5",
@@ -19256,6 +19639,23 @@
             "scanned_installed_version": "4.16.0",
             "replacement_build": "4.16.0+rcamarda1"
           }
+        },
+        "sooperset-mcp-atlassian": {
+          "treatment": "source-patch",
+          "fixed_version": "4.16.0 with backport",
+          "packages": [
+            "anyio"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray. Replace the backport when a stable AnyIO release contains the commit. A version-based scan may continue to flag the source-patched package."
@@ -20382,6 +20782,664 @@
         }
       },
       "remaining": "Review sibling runtime package inventories and obtain an exact-digest Xray rescan."
+    },
+    {
+      "cve": "XRAY-1168942",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 7.5,
+      "reported_cwe": [
+        "CWE-407",
+        "CWE-400"
+      ],
+      "reported_fix_version": "4.1.2",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1.2/",
+      "official_fixed_version": "4.1.2",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1166131",
+      "source_package": "authlib",
+      "suite": null,
+      "reported_packages": [
+        "authlib"
+      ],
+      "reported_score": 7.5,
+      "reported_cwe": [
+        "CWE-770",
+        "CWE-400"
+      ],
+      "reported_fix_version": "1.9.7",
+      "reported_installed_version": "1.9.5",
+      "tracker_url": "https://pypi.org/project/authlib/1.9.7/",
+      "official_fixed_version": "1.9.7",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.9.9",
+          "packages": [
+            "authlib"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1165256",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 7.5,
+      "reported_cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
+      "reported_fix_version": "4.1.1",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1.1/",
+      "official_fixed_version": "4.1.1",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1179975",
+      "source_package": "lxml",
+      "suite": null,
+      "reported_packages": [
+        "lxml"
+      ],
+      "reported_score": 6.5,
+      "reported_cwe": [
+        "CWE-400",
+        "CWE-125",
+        "CWE-200"
+      ],
+      "reported_fix_version": "6.2.0",
+      "reported_installed_version": "6.1.2",
+      "tracker_url": "https://pypi.org/project/lxml/6.2.0/",
+      "official_fixed_version": "6.2.0",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "6.2.0",
+          "packages": [
+            "lxml"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1172858",
+      "source_package": "fastmcp",
+      "suite": null,
+      "reported_packages": [
+        "fastmcp"
+      ],
+      "reported_score": 4.8,
+      "reported_cwe": [
+        "CWE-362",
+        "CWE-367"
+      ],
+      "reported_fix_version": "4.2.4",
+      "reported_installed_version": "3.4.11",
+      "tracker_url": "https://pypi.org/project/fastmcp/4.2.4/",
+      "official_fixed_version": "4.2.4",
+      "patch_sha256": "0f1855a3bcc276c97e0bfc102c7471692f013b76a0005ee0782d90b0c7b60bf7",
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "source-patch",
+          "fixed_version": "3.4.11 with backport",
+          "packages": [
+            "fastmcp"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1172239",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-407"
+      ],
+      "reported_fix_version": "4.1.3",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1.3/",
+      "official_fixed_version": "4.1.3",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1167752",
+      "source_package": "authlib",
+      "suite": null,
+      "reported_packages": [
+        "authlib"
+      ],
+      "reported_score": 4.8,
+      "reported_cwe": [
+        "CWE-288",
+        "CWE-287"
+      ],
+      "reported_fix_version": "1.9.9",
+      "reported_installed_version": "1.9.5",
+      "tracker_url": "https://pypi.org/project/authlib/1.9.9/",
+      "official_fixed_version": "1.9.9",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.9.9",
+          "packages": [
+            "authlib"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1166130",
+      "source_package": "authlib",
+      "suite": null,
+      "reported_packages": [
+        "authlib"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-327",
+        "CWE-347"
+      ],
+      "reported_fix_version": "1.9.8",
+      "reported_installed_version": "1.9.5",
+      "tracker_url": "https://pypi.org/project/authlib/1.9.8/",
+      "official_fixed_version": "1.9.8",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.9.9",
+          "packages": [
+            "authlib"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1166129",
+      "source_package": "authlib",
+      "suite": null,
+      "reported_packages": [
+        "authlib"
+      ],
+      "reported_score": 6.8,
+      "reported_cwe": [
+        "CWE-347",
+        "CWE-287"
+      ],
+      "reported_fix_version": "1.9.8",
+      "reported_installed_version": "1.9.5",
+      "tracker_url": "https://pypi.org/project/authlib/1.9.8/",
+      "official_fixed_version": "1.9.8",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.9.9",
+          "packages": [
+            "authlib"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1165277",
+      "source_package": "authlib",
+      "suite": null,
+      "reported_packages": [
+        "authlib"
+      ],
+      "reported_score": 4.8,
+      "reported_cwe": [
+        "CWE-345"
+      ],
+      "reported_fix_version": "1.9.6",
+      "reported_installed_version": "1.9.5",
+      "tracker_url": "https://pypi.org/project/authlib/1.9.6/",
+      "official_fixed_version": "1.9.6",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.9.9",
+          "packages": [
+            "authlib"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "CVE-2026-126360",
+      "source_package": "opentelemetry-api",
+      "suite": null,
+      "reported_packages": [
+        "opentelemetry-api"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-1333"
+      ],
+      "reported_fix_version": "1.45.2",
+      "reported_installed_version": "1.45.1",
+      "tracker_url": "https://pypi.org/project/opentelemetry-api/1.45.2/",
+      "official_fixed_version": "1.45.2",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "1.45.2",
+          "packages": [
+            "opentelemetry-api"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1161910",
+      "source_package": "pymdown-extensions",
+      "suite": null,
+      "reported_packages": [
+        "pymdown-extensions"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-1333",
+        "CWE-400"
+      ],
+      "reported_fix_version": "13.0",
+      "reported_installed_version": "12.0",
+      "tracker_url": "https://pypi.org/project/pymdown-extensions/13.0/",
+      "official_fixed_version": "13.0",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "13.0",
+          "packages": [
+            "pymdown-extensions"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1161905",
+      "source_package": "pymdown-extensions",
+      "suite": null,
+      "reported_packages": [
+        "pymdown-extensions"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-407",
+        "CWE-400"
+      ],
+      "reported_fix_version": "12.1",
+      "reported_installed_version": "12.0",
+      "tracker_url": "https://pypi.org/project/pymdown-extensions/12.1/",
+      "official_fixed_version": "12.1",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "13.0",
+          "packages": [
+            "pymdown-extensions"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1161904",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-1333",
+        "CWE-400"
+      ],
+      "reported_fix_version": "4.1",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1/",
+      "official_fixed_version": "4.1",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "CVE-2026-126189",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 5.3,
+      "reported_cwe": [
+        "CWE-407"
+      ],
+      "reported_fix_version": "4.0.1",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.0.1/",
+      "official_fixed_version": "4.0.1",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1172240",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 3.7,
+      "reported_cwe": [
+        "CWE-407"
+      ],
+      "reported_fix_version": "4.1.3",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1.3/",
+      "official_fixed_version": "4.1.3",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
+    },
+    {
+      "cve": "XRAY-1168925",
+      "source_package": "soupsieve",
+      "suite": null,
+      "reported_packages": [
+        "soupsieve"
+      ],
+      "reported_score": 3.7,
+      "reported_cwe": [
+        "CWE-180"
+      ],
+      "reported_fix_version": "4.1.2",
+      "reported_installed_version": "4.0",
+      "tracker_url": "https://pypi.org/project/soupsieve/4.1.2/",
+      "official_fixed_version": "4.1.2",
+      "patch_sha256": null,
+      "images": {
+        "sooperset-mcp-atlassian": {
+          "treatment": "upgrade",
+          "fixed_version": "4.1.3",
+          "packages": [
+            "soupsieve"
+          ],
+          "evidence": [
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214",
+          "scan_result": "reported",
+          "remediation_tag": "0.24.10-v2",
+          "remaining": "Rescan published digest."
+        }
+      },
+      "remaining": "Verify exact published digest in Xray.",
+      "last_reviewed": "2026-12-14"
     }
   ]
 }
