@@ -28,14 +28,11 @@ RUN set -eux; \
     test "$(git rev-parse HEAD)" = "${EBAY_MCP_COMMIT}"; \
     test "$(node -p "require('./package.json').version")" = "${EBAY_PACKAGE_VERSION}"
 
-# Keep the upstream lock selections and raise vulnerable Express 5 body-parser.
-RUN node -e "const fs=require('fs'); const p=require('./package.json'); p.pnpm=p.pnpm||{}; p.pnpm.overrides={...(p.pnpm.overrides||{}),'body-parser@2':'2.4.0'}; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n')" \
-    && pnpm install --no-frozen-lockfile --ignore-scripts \
+RUN pnpm install --frozen-lockfile --ignore-scripts \
     && pnpm run build \
-    && pnpm prune --prod --ignore-scripts
-
-# Verify every physical pnpm runtime copy, including transitive dependencies.
-RUN node -e "const fs=require('fs'); const root='node_modules/.pnpm'; const expected={'@modelcontextprotocol/sdk':'1.32.1','fast-uri':'3.1.8','proxy-addr':'2.0.8','body-parser':'2.4.0'}; for (const [name,version] of Object.entries(expected)) { let seen=0; for (const entry of fs.readdirSync(root)) { const file=root+'/'+entry+'/node_modules/'+name+'/package.json'; if (fs.existsSync(file)) { const actual=JSON.parse(fs.readFileSync(file)).version; if (actual!==version) throw new Error(name+': '+actual); seen++; } } if (!seen) throw new Error('Missing runtime dependency '+name); console.log(name+'='+version+' ('+seen+' copies)'); }"
+    && pnpm prune --prod --ignore-scripts \
+    && test -s build/index.js
+RUN node -e "const fs=require('node:fs'); for(const [name,version] of Object.entries({'@modelcontextprotocol/server':'2.4.0','fast-xml-builder':'1.3.2','fast-xml-parser':'5.12.1',zod:'4.6.7'})) require('node:assert/strict').equal(JSON.parse(fs.readFileSync('node_modules/'+name+'/package.json')).version,version,name)"
 
 FROM node:${NODE_VERSION}-alpine3.23@${NODE_IMAGE_DIGEST}
 ARG EBAY_MCP_VERSION
@@ -51,32 +48,22 @@ RUN set -eux; \
     npm_root="$(npm root -g)"; \
     rm -rf "$npm_root/npm" /usr/local/bin/npm /usr/local/bin/npx; \
     mkdir -p /home/node/.ebay-mcp/logs; \
-    touch /app/.env; \
     chown -R node:node /app /home/node/.ebay-mcp
 
 COPY --from=builder --chown=node:node /src/package.json /src/pnpm-lock.yaml ./
 COPY --from=builder --chown=node:node /src/node_modules ./node_modules
 COPY --from=builder --chown=node:node /src/build ./build
-COPY --from=builder --chown=node:node /src/assets ./assets
 COPY --chown=node:node runtime-smoke.mjs ./runtime-smoke.mjs
 
-ENV NODE_ENV=production \
-    MCP_HOST=0.0.0.0 \
-    MCP_PORT=3000 \
-    EBAY_ENABLE_FILE_LOGGING=false
-
+ENV NODE_ENV=production
 USER node
-EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD wget -q -O /dev/null "http://127.0.0.1:${MCP_PORT}/health" || exit 1
 
 LABEL org.opencontainers.image.title="ebay-mcp" \
-      org.opencontainers.image.description="Unofficial eBay Sell API MCP server" \
+      org.opencontainers.image.description="Unofficial eBay stdio MCP server" \
       org.opencontainers.image.source="https://github.com/YosefHayim/ebay-mcp" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${EBAY_MCP_VERSION}" \
       org.opencontainers.image.revision="${EBAY_MCP_COMMIT}"
 
-CMD ["node", "build/serverHttp.js"]
+CMD ["node", "build/index.js"]
 
