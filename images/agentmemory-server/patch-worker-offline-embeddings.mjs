@@ -1,5 +1,5 @@
 // patch-worker-offline-embeddings.mjs: load the offline model loader in the compose-launched worker.
-// AgentMemory 0.9.35 renders the worker as `node dist/index.mjs` and forwards only an
+// AgentMemory 0.9.36 renders the worker as `node dist/index.mjs` and forwards only an
 // allowlisted environment, so the image NODE_OPTIONS never reaches it. Without the loader
 // Transformers.js tries Hugging Face and local embeddings fail with "fetch failed" offline.
 // transformers-offline.mjs defaults to the baked model paths, so no env vars are needed.
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const root = process.env.AGENTMEMORY_ROOT || '/opt/agentmemory';
 const pkg = join(root, 'node_modules/@agentmemory/agentmemory');
-assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.35', 'revalidate worker launch patch on upstream upgrades');
+assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.36', 'revalidate worker launch patch on upstream upgrades');
 const file = join(pkg, 'dist/cli.mjs');
 const before = 'shellCommand(options.nodeBin, ["dist/index.mjs"])';
 const after = 'shellCommand(options.nodeBin, ["--import", "/opt/agentmemory/transformers-offline.mjs", "dist/index.mjs"])';
