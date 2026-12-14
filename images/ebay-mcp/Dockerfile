@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
-ARG EBAY_MCP_VERSION=2.0.11
-# Upstream v2.0.11 retains package.json version 1.18.0; verify both identities.
-ARG EBAY_PACKAGE_VERSION=1.18.0
-ARG EBAY_MCP_COMMIT=7561e5608caecb5a5808a4467758eeadb54c2f48
+ARG EBAY_MCP_VERSION=4.2.0
+# Upstream v4.2.0 declares package.json version 3.0.0; verify both identities.
+ARG EBAY_PACKAGE_VERSION=3.0.0
+ARG EBAY_MCP_COMMIT=2dcc3d9e923bc1a484191b64ae2c5fb016c55d9e
 ARG NODE_VERSION=24.22.3
 ARG PNPM_VERSION=10.14.0
 ARG NODE_IMAGE_DIGEST=sha256:3946fb783fdce8a2812136ea694bc95c698c4f4096f3fd18568dc27a8ac389dc
