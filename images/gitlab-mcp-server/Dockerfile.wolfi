@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1.7
 
 # GitLab MCP Server (jmrplens/gitlab-mcp-server) on a stock Wolfi runtime,
-# following the github-mcp-server Wolfi pattern. Upstream tag v3.8.0 is cloned
+# following the github-mcp-server Wolfi pattern. Upstream tag v3.9.0 is cloned
 # and verified against its commit. The binary is built with CGO_ENABLED=0 so it
 # is static and needs no glibc or musl loader; upstream's own Dockerfile links a
 # musl loader, which the glibc Wolfi runtime does not provide.
 
 ARG WOLFI_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:65e1acb87a2bf356b92c5f70f3980f03b4bb51dfd483c834e01557525f15c1d9
-ARG GITLAB_MCP_VERSION=3.8.0
-ARG GITLAB_MCP_COMMIT=8ac498b227ad8b7cf8a41fd52818535469ed83ae
+ARG GITLAB_MCP_VERSION=3.9.0
+ARG GITLAB_MCP_COMMIT=d5205a0e8b70f256ebbfc72f352795c1833f3f9a
 
 FROM alpine:3.23.5@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40 AS source
 ARG GITLAB_MCP_VERSION
@@ -19,10 +19,10 @@ RUN apk upgrade --no-cache \
        https://github.com/jmrplens/gitlab-mcp-server.git /src \
     && test "$(git -C /src rev-parse HEAD)" = "$GITLAB_MCP_COMMIT"
 
-FROM golang:1.27.4-alpine3.24@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS builder
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 ARG GITLAB_MCP_VERSION
 ARG GITLAB_MCP_COMMIT
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 WORKDIR /build
 # The digest selects the image, so confirm it carries the toolchain named here.
 RUN go version | grep -qwF "go${GO_VERSION}"
