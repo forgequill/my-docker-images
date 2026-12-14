@@ -34,16 +34,13 @@ jobs:
       run_smoke_test: true
       smoke_command: node,runtime-smoke.mjs
       smoke_timeout: 30
-      smoke_healthcheck: true
-      smoke_healthcheck_port: 3000
-      smoke_healthcheck_path: /health
+      smoke_network_disabled: true
       smoke_env: >-
         -e EBAY_CLIENT_ID=ci-smoke-client
         -e EBAY_CLIENT_SECRET=ci-smoke-secret
         -e EBAY_ENVIRONMENT=sandbox
-        -e EBAY_MCP_TOOLS=browse,developer
+        -e EBAY_MCP_TOOLS=sell-inventory
         -e EBAY_READ_ONLY=true
-        -e OAUTH_ENABLED=false
       scan: true
       block_on_scan_failure: true
       revision_from_published_tag_count: true

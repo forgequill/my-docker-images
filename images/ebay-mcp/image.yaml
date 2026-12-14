@@ -1,9 +1,9 @@
 name: ebay-mcp
-upstream_version: 2.0.11
+upstream_version: 4.2.0
 revision: 1
 build_args:
-  EBAY_PACKAGE_VERSION: 1.18.0
-  EBAY_MCP_COMMIT: 7561e5608caecb5a5808a4467758eeadb54c2f48
+  EBAY_PACKAGE_VERSION: 3.0.0
+  EBAY_MCP_COMMIT: 2dcc3d9e923bc1a484191b64ae2c5fb016c55d9e
   NODE_VERSION: 24.22.3
   PNPM_VERSION: 10.14.0
 publish:

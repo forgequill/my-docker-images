@@ -1,112 +1,39 @@
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 
-const host = '127.0.0.1';
-const port = 3000;
-const baseUrl = `http://${host}:${port}`;
-const server = spawn(process.execPath, ['build/serverHttp.js'], {
-  cwd: process.cwd(),
-  env: {
-    ...process.env,
-    MCP_HOST: host,
-    MCP_PORT: String(port),
-  },
-  stdio: 'inherit',
-});
-
-const sleep = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-const parseMcpResponse = (body) => {
-  const data = body
-    .split('\n')
-    .find((line) => line.startsWith('data:'))
-    ?.slice('data:'.length)
-    .trim();
-  return JSON.parse(data ?? body);
-};
-
-const postMcp = async (payload, sessionId) => {
-  const headers = {
-    Accept: 'application/json, text/event-stream',
-    'Content-Type': 'application/json',
-  };
-  if (sessionId) {
-    headers['Mcp-Session-Id'] = sessionId;
+const child = spawn(process.execPath, ['build/index.js'], { stdio: ['pipe', 'pipe', 'inherit'] });
+const lines = createInterface({ input: child.stdout });
+const responses = lines[Symbol.asyncIterator]();
+const timer = setTimeout(() => child.kill('SIGKILL'), 20000);
+function send(message) {
+  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
+}
+async function request(id, method, params) {
+  send({ id, method, params });
+  for (;;) {
+    const { value, done } = await responses.next();
+    assert.ok(!done, 'MCP exited before ' + method);
+    const reply = JSON.parse(value);
+    if (reply.id === undefined && reply.method) continue;
+    assert.equal(reply.jsonrpc, '2.0');
+    assert.equal(reply.id, id);
+    assert.ok(reply.result, JSON.stringify(reply.error));
+    return reply.result;
   }
-  return fetch(`${baseUrl}/`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-};
-
+}
 try {
-  let healthy = false;
-  for (let attempt = 0; attempt < 30; attempt += 1) {
-    if (server.exitCode !== null) {
-      throw new Error(`server exited before becoming healthy: ${server.exitCode}`);
-    }
-    try {
-      const response = await fetch(`${baseUrl}/health`);
-      if (response.ok) {
-        healthy = true;
-        break;
-      }
-    } catch {
-      // The server may still be starting.
-    }
-    await sleep(250);
-  }
-  if (!healthy) {
-    throw new Error('health endpoint did not become ready');
-  }
-
-  const initializeResponse = await postMcp({
-    jsonrpc: '2.0',
-    id: 1,
-    method: 'initialize',
-    params: {
-      protocolVersion: '2025-03-26',
-      capabilities: {},
-      clientInfo: { name: 'fib-docker-smoke', version: '1.0.0' },
-    },
+  const init = await request(1, 'initialize', {
+    protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'image-smoke', version: '1' }
   });
-  const initializeBody = await initializeResponse.text();
-  if (!initializeResponse.ok) {
-    throw new Error(`initialize failed (${initializeResponse.status}): ${initializeBody}`);
-  }
-  const initializeResult = parseMcpResponse(initializeBody);
-  if (initializeResult.result?.serverInfo?.name !== 'ebay-mcp') {
-    throw new Error(`unexpected initialize response: ${initializeBody}`);
-  }
-
-  const sessionId = initializeResponse.headers.get('mcp-session-id');
-  if (!sessionId) {
-    throw new Error('initialize response did not return an MCP session ID');
-  }
-
-  const initializedResponse = await postMcp(
-    { jsonrpc: '2.0', method: 'notifications/initialized' },
-    sessionId,
-  );
-  if (!initializedResponse.ok) {
-    throw new Error(`initialized notification failed: ${initializedResponse.status}`);
-  }
-
-  const toolsResponse = await postMcp(
-    { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
-    sessionId,
-  );
-  const toolsBody = await toolsResponse.text();
-  if (!toolsResponse.ok) {
-    throw new Error(`tools/list failed (${toolsResponse.status}): ${toolsBody}`);
-  }
-  const toolsResult = parseMcpResponse(toolsBody);
-  if (!Array.isArray(toolsResult.result?.tools) || toolsResult.result.tools.length === 0) {
-    throw new Error(`tools/list returned no tools: ${toolsBody}`);
-  }
-
-  console.log(`MCP protocol smoke test passed (${toolsResult.result.tools.length} tools)`);
+  assert.ok(init.protocolVersion && init.serverInfo.name && init.capabilities.tools);
+  send({ method: 'notifications/initialized' });
+  const { tools } = await request(2, 'tools/list', {});
+  assert.ok(Array.isArray(tools) && tools.length && tools.every(t => t.name && t.inputSchema));
+  console.log('MCP stdio initialized with', tools.length, 'tools');
 } finally {
-  server.kill('SIGTERM');
+  clearTimeout(timer);
+  lines.close();
+  child.stdin.end();
+  child.kill('SIGKILL');
 }
