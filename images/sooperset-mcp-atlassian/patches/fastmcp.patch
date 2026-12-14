@@ -1,0 +1,14 @@
+--- a/fastmcp/server/auth/oauth_proxy/proxy.py
++++ b/fastmcp/server/auth/oauth_proxy/proxy.py
+@@ -1115,8 +1115,9 @@
+         # identifier_uri prefix Azure echoes back on custom API scopes.
+         granted_scopes = self._translate_scopes_from_idp(granted_scopes)
+ 
+-        # Clean up client code (one-time use)
+-        await self._code_store.delete(key=authorization_code.code)
++        # Consume exactly once before issuing tokens (FastMCP 4.2.4).
++        if not await self._code_store.delete(key=authorization_code.code):
++            raise TokenError("invalid_grant", "Authorization code already used")
+ 
+         # Generate IDs for token storage
+         upstream_token_id = secrets.token_urlsafe(32)
