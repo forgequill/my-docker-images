@@ -1,6 +1,7 @@
 """Offline regressions for the two source backports."""
 import asyncio
 import tempfile
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -12,9 +13,9 @@ from fastmcp.server.auth.oauth_proxy.proxy import OAuthProxy, TokenError
 async def check():
     with tempfile.TemporaryDirectory() as directory:
         executable = Path(directory) / "literal command"
-        executable.symlink_to("/bin/sh")
-        result = await anyio.run_process(executable, input=b"exit 0\n")
-        assert result.returncode == 0
+        executable.symlink_to(sys.executable)
+        result = await anyio.run_process(executable, input=b"print(42)\n")
+        assert result.stdout.strip() == b"42"
 
     store = SimpleNamespace(
         get=AsyncMock(return_value=SimpleNamespace(idp_tokens={})),
