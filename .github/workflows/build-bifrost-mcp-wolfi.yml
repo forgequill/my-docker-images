@@ -15,6 +15,7 @@ on:
       - "images/bifrost-mcp/Dockerfile.wolfi"
       - "images/bifrost-mcp/image.wolfi.yaml"
       - "images/bifrost-mcp/runtime-smoke.sh"
+      - "images/bifrost-mcp/marketplace-smoke.py"
       - ".github/workflows/build-bifrost-mcp-wolfi.yml"
 
 concurrency:
@@ -44,6 +45,7 @@ jobs:
       platforms: linux/amd64
       smoke_entrypoint: /bin/sh
       smoke_command: /app/runtime-smoke.sh
+      host_smoke_command: python3 images/bifrost-mcp/marketplace-smoke.py
       smoke_timeout: 90
       smoke_healthcheck: true
       scan: true
@@ -54,3 +56,32 @@ jobs:
       # Branch dispatches validate the candidate without consuming or publishing
       # an immutable tag. Publication is restricted to main.
       publish: ${{ github.ref == 'refs/heads/main' }}
+
+
+  verify-publication:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify versioned manifests and Git by digest
+        env:
+          GHCR_IMAGE: ${{ needs.build.outputs.ghcr_image }}
+          HUB_IMAGE: ${{ needs.build.outputs.dockerhub_image }}
+        run: |
+          set -euo pipefail
+          for image in "$GHCR_IMAGE" "$HUB_IMAGE"; do
+            docker buildx imagetools inspect "$image" | tee manifest.txt
+            digest=$(awk '$1 == "Digest:" {print $2; exit}' manifest.txt)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            ref="${image%:*}@$digest"
+            docker pull --platform linux/amd64 "$ref"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref")" = linux/amd64
+            docker run --rm --entrypoint git "$ref" --version
+          done
