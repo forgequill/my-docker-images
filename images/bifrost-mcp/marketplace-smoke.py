@@ -37,6 +37,14 @@ def check(container, token):
     if b"git binary not found" in logs or b"marketplace routes disabled" in logs:
         raise RuntimeError("Marketplace disabled at startup")
 
+    # The SKILL.md editor must be fully same-origin for air-gapped Worklab.
+    # Prove the Monaco AMD loader was embedded into Bifrost's static UI.
+    with urllib.request.urlopen(base + "/monaco-editor/vs/loader.js", timeout=15) as response:
+        loader = response.read()
+        if response.status != 200 or len(loader) < 1000:
+            raise RuntimeError("Embedded Monaco loader is unavailable")
+        print("Monaco loader HTTP 200", len(loader), "bytes")
+
     name = "marketplace-smoke"
     version = "1.2.3"
     body = "Reply with MARKETPLACE_SMOKE_OK."
