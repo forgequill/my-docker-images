@@ -41,11 +41,14 @@ ARG GO_DTLS_VERSION=v3.1.16
 FROM alpine:3.23.7@sha256:ff7f0c727dd796aa36787bfcd9a64bf35a6ce72a73451b3359fde849b6703d63 AS source
 ARG BIFROST_VERSION
 ARG BIFROST_COMMIT
+COPY patches/0001-self-host-monaco-editor.patch /tmp/0001-self-host-monaco-editor.patch
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates git \
     && git clone --depth 1 --branch "transports/v${BIFROST_VERSION}" \
        https://github.com/maximhq/bifrost.git /src \
-    && test "$(git -C /src rev-parse HEAD)" = "$BIFROST_COMMIT"
+    && test "$(git -C /src rev-parse HEAD)" = "$BIFROST_COMMIT" \
+    && git -C /src apply --check /tmp/0001-self-host-monaco-editor.patch \
+    && git -C /src apply /tmp/0001-self-host-monaco-editor.patch
 
 FROM node:25-alpine3.23@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS ui-builder
 WORKDIR /app
@@ -53,7 +56,13 @@ RUN apk upgrade --no-cache
 COPY --from=source /src/ui/package*.json ./
 RUN npm ci
 COPY --from=source /src/ui/ ./
-RUN npm run build-enterprise
+# Bundle Monaco's AMD distribution into Bifrost's embedded static UI. The
+# patched loader resolves this path from the gateway origin, including when
+# server.base_path is configured, so the browser never contacts jsDelivr.
+RUN npm run build-enterprise \
+    && mkdir -p /app/out/monaco-editor \
+    && cp -a /app/node_modules/monaco-editor/min/vs /app/out/monaco-editor/vs \
+    && test -s /app/out/monaco-editor/vs/loader.js
 
 # Match upstream's verified Go 1.27.4 Alpine image digest.
 FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
