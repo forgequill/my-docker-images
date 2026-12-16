@@ -6,6 +6,15 @@ Current release metadata: [image.wolfi.yaml](../../images/bifrost-mcp/image.wolf
 
 The notes below describe earlier dependency and base-image maintenance. Inspect the current Dockerfile and manifest before applying them to a newer release.
 
+## Skills marketplace
+
+Starting with 2.9.1-wolfi-v2 the runtime includes Git so Bifrost can
+register the Claude Code and Codex marketplace routes at startup. Set
+`client.skills_external_client_url` to the gateway URL reachable by clients.
+An unset URL returns HTTP 503. Run `python3 images/bifrost-mcp/marketplace-smoke.py IMAGE`
+on a Docker host with loopback port 18080 free to verify the catalog and ZIP
+using disposable data.
+
 ## Upgrade to 2.9.1
 
 The Wolfi image pins upstream `transports/v2.9.1`. It uses the updated
