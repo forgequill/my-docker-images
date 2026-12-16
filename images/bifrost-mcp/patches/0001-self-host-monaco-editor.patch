@@ -1,0 +1,21 @@
+diff --git a/ui/components/ui/codeEditor.tsx b/ui/components/ui/codeEditor.tsx
+index 8351597..0000000 100644
+--- a/ui/components/ui/codeEditor.tsx
++++ b/ui/components/ui/codeEditor.tsx
+@@ -1,9 +1,17 @@
+ import { cn } from "@/lib/utils";
++import { withBasePath } from "@/lib/utils/basePath";
+ import { Loader2 } from "lucide-react";
+ import { editor } from "monaco-editor";
+ import { useTheme } from "next-themes";
+ import { Suspense, lazy, useEffect, useRef, useState } from "react";
+ 
++// @monaco-editor/react otherwise fetches Monaco's AMD loader from jsDelivr.
++// Serve the pinned monaco-editor assets from Bifrost so the editor works in
++// air-gapped installations and behind server.base_path.
++loader.config({
++	paths: { vs: withBasePath("/monaco-editor/vs") },
++});
++
+ // Lazy-loaded Monaco Editor (SSR isn't a concern in SPA mode).
+ const MonacoEditorLazy = lazy(() => import("@monaco-editor/react").then((mod) => ({ default: mod.default })));
