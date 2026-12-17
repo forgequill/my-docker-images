@@ -20,7 +20,7 @@ Take the one from the run that follows the image publication you deploy.
 
 ## Contents
 
-- `agentmemory-mcp-client-<version>.tar.gz`: `/opt/agentmemory-mcp` with
+- `agentmemory-mcp-<version>-linux-x64.tar.gz`: a flat archive root with
   `node_modules`, `package.json` and `package-lock.json`.
 - `.sha256` sidecar, plus a copy of `package.json` and `package-lock.json`
   for review and Xray.
@@ -50,8 +50,9 @@ build is not a scan result.
 ## Install in the devcontainer
 
 ```bash
-sha256sum -c agentmemory-mcp-client-<version>.tar.gz.sha256
-sudo tar -xzf agentmemory-mcp-client-<version>.tar.gz -C /
+sha256sum -c agentmemory-mcp-<version>-linux-x64.tar.gz.sha256
+sudo mkdir -p /opt/agentmemory-mcp
+sudo tar -xzf agentmemory-mcp-<version>-linux-x64.tar.gz -C /opt/agentmemory-mcp
 node /opt/agentmemory-mcp/node_modules/@agentmemory/mcp/bin.mjs
 ```
 
@@ -62,7 +63,8 @@ the protected deployment secret, never baked into the devcontainer image).
 
 - Shim and server package versions equal `upstream_version`.
 - Image fix floors hold for every installed package.
-- The shim starts with no server reachable and answers MCP `initialize` and
+- Gzip integrity, checksum, required paths and clean extraction are checked.
+- The extracted shim starts with no server reachable and answers MCP `initialize` and
   `tools/list` over stdio (local fallback). Proxy mode against a live server is
   not exercised in CI; check it in the devcontainer.
 

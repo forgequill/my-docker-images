@@ -4,7 +4,7 @@ This image intentionally follows the upstream `rohitg00/agentmemory` deployment 
 
 ## Upstream components
 
-- AgentMemory: `0.9.34`
+- AgentMemory: `0.9.37`
 - iii engine: `0.25.1`
 - iii SDK: `0.25.1`
 - Runtime base: Wolfi with Node.js 26
@@ -42,6 +42,23 @@ The first build of a new upstream version is published as `UPSTREAM_VERSION-wolf
 ## Runtime data
 
 Persist `/data` for AgentMemory state and the generated HMAC secret. Port `3111` exposes the AgentMemory HTTP service and health endpoint. The image starts with graph extraction, consolidation, auto-compression, and context injection disabled; enable graph extraction and consolidation only after the Headroom path is validated.
+
+## Upgrade to 0.9.37
+
+Upgrade the server and MCP bridge together for session-qualified evidence
+references. The iii engine/SDK remains 0.25.1. This release improves evidence
+retrieval, workspace crash recovery and vector recovery during shutdown.
+
+Stop the daemon before backing up a file-backed workspace. Keep
+`state_store.db/.workspace-recovery/` with its matching store, and use only
+one writer per data directory. Back up the persistent /data volume before
+deployment; do not run a second daemon against the live volume.
+
+All five downstream compatibility patches were revalidated against the
+published 0.9.37 bundle: generated-output limits, session-stop graph gate,
+container HTTP bind, offline worker model loader and vector state readiness.
+
+Upstream: https://github.com/rohitg00/agentmemory/releases/tag/v0.9.37
 
 ## Upgrade to 0.9.34
 
