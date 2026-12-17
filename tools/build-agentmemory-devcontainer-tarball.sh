@@ -9,9 +9,9 @@
 # The image's verify-runtime-dependencies.mjs then checks the client tree.
 #
 # Output (default dist/agentmemory-devcontainer/):
-#   agentmemory-mcp-client-<version>.tar.gz   unpack with: tar -xzf <file> -C /
-#                                             -> /opt/agentmemory-mcp/...
-#   agentmemory-mcp-client-<version>.tar.gz.sha256
+#   agentmemory-mcp-<version>-linux-x64.tar.gz   unpack into /opt/agentmemory-mcp
+#   package.json, package-lock.json, node_modules/ at archive root
+#   agentmemory-mcp-<version>-linux-x64.tar.gz.sha256
 #   package.json, package-lock.json           resolved tree, for review/Xray
 #
 # Optional dependencies (transformers/onnx, jieba) are omitted: the shim's
@@ -22,6 +22,8 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 img="$repo/images/agentmemory-server"
 out=${1:-"$repo/dist/agentmemory-devcontainer"}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
 
 version=$(sed -n 's/^upstream_version:[[:space:]]*//p' "$img/image.yaml" | tr -d '"')
 [ -n "$version" ] || { echo "upstream_version missing in image.yaml" >&2; exit 1; }
@@ -75,11 +77,34 @@ fs.writeFileSync(dest, JSON.stringify(lock));
 NODE
 AGENTMEMORY_ROOT="$check" node "$img/verify-runtime-dependencies.mjs"
 
+tarball="agentmemory-mcp-$version-linux-x64.tar.gz"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
+  -C "$root" -czf "$out/$tarball" package.json package-lock.json node_modules
+cp "$root/package.json" "$root/package-lock.json" "$out/"
+(cd "$out" && sha256sum "$tarball" > "$tarball.sha256" && sha256sum -c "$tarball.sha256")
+gzip -t "$out/$tarball"
+tar -tzf "$out/$tarball" > "$work/contents"
+for entry in node_modules/@agentmemory/mcp/bin.mjs \
+  node_modules/@agentmemory/agentmemory/dist/index.mjs \
+  node_modules/@agentmemory/agentmemory/dist/standalone.mjs; do
+  grep -Fxq "$entry" "$work/contents"
+done
+if grep -Eq '^(opt/|package/|extract/)' "$work/contents"; then
+  echo "unexpected nested archive layout" >&2
+  exit 1
+fi
+# Verify the extracted deliverable, not just the staging tree.
+extracted="$work/extracted"
+mkdir -p "$extracted"
+tar -xzf "$out/$tarball" -C "$extracted"
+test "$(node -p "require('$extracted/node_modules/@agentmemory/mcp/package.json').version")" = "$version"
+echo "wrote $out/$tarball"
+
 # Smoke: start the shim offline (no server reachable) and complete MCP
 # initialize + tools/list over stdio.
 data=$(mktemp -d)
 AGENTMEMORY_URL=http://127.0.0.1:9 AGENTMEMORY_DATA_DIR="$data" HOME="$data" \
-  node - "$root/node_modules/@agentmemory/mcp/bin.mjs" <<'NODE'
+  node - "$extracted/node_modules/@agentmemory/mcp/bin.mjs" <<'NODE'
 const {spawn} = require('node:child_process');
 const child = spawn(process.execPath, [process.argv[2]], {stdio: ['pipe', 'pipe', 'inherit']});
 const timer = setTimeout(() => { child.kill(); throw new Error('MCP smoke timed out'); }, 30000);
@@ -110,10 +135,3 @@ child.stdin.write(JSON.stringify({jsonrpc: '2.0', id: 1, method: 'initialize', p
   protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'tarball-smoke', version: '0'}}}) + '\n');
 NODE
 rm -rf "$data"
-
-tarball="agentmemory-mcp-client-$version.tar.gz"
-tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
-  -C "$work" -czf "$out/$tarball" opt/agentmemory-mcp
-cp "$root/package.json" "$root/package-lock.json" "$out/"
-(cd "$out" && sha256sum "$tarball" > "$tarball.sha256")
-echo "wrote $out/$tarball"
