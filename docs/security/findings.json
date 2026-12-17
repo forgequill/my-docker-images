@@ -89,6 +89,13 @@
       "report_id": "headroom-mcp-wolfi-xray-20261123-v2",
       "validation": "Matched the reported layer to the published v2 manifest in both registries. Two advisories remain and 19 v1 advisories are absent from the v2 report. Checked the latest upstream PyPI releases and Transformers main. Rechecked 126 ledger entries against the live Debian tracker. The v3 candidate uses checksum-verified downstream wheels. Xray validation is pending for v3.",
       "evidence": "images/headroom-mcp/SECURITY-20261123.md"
+    },
+    {
+      "date": "2026-12-17",
+      "image": "bifrost-mcp-wolfi",
+      "report_id": "bifrost-mcp-wolfi-xray-20261217",
+      "validation": "Matched the reported layer to the Docker Hub 2.9.1-wolfi-v3 linux/amd64 manifest; it is absent from v1 and v2. Inspected /app/main without running it. Build info shows prometheus/common v0.69.0. pclntab shows only common/model and common/expfmt, with no Prometheus server or remote_write code. No build change; Xray reconciliation requested.",
+      "evidence": "images/bifrost-mcp/SECURITY-20261217.md"
     }
   ],
   "reports": [
@@ -11018,6 +11025,35 @@
       ]
     },
     {
+      "id": "bifrost-mcp-wolfi-xray-20261217",
+      "image": "bifrost-mcp-wolfi",
+      "tag": "2.9.1-wolfi-v3",
+      "digest": "sha256:9cecc6bb24747846638ca7411bc198ec512fc05777198d5babcc5ed81710984d",
+      "finding_count": null,
+      "source": "User-supplied Xray CSV row pasted in chat. Its layer sha256:52bd2af0a88f19fae28cb76aaa9bee7178b4e7b8c7e702c16939d8c6bccee67d is in the Docker Hub 2.9.1-wolfi-v3 linux/amd64 manifest only. Total report row count not supplied.",
+      "observations": [
+        {
+          "cve": "CVE-2026-119566",
+          "xray_id": "XRAY-1153753",
+          "component": "github.com/prometheus/common",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-522"
+          ],
+          "installed_version": "0.69.0",
+          "infected_range": "≤ 3.15.1",
+          "fix_version": null,
+          "source_component_id": "go://github.com/prometheus/common:0.69.0",
+          "source_id": "go://github.com/prometheus/common",
+          "component_physical_path": "sha256__52bd2af0a88f19fae28cb76aaa9bee7178b4e7b8c7e702c16939d8c6bccee67d.tar.gz/app/main/github.com/prometheus/common",
+          "applicability": "Not Covered"
+        }
+      ]
+    },
+    {
       "id": "headroom-mcp-wolfi-xray-20261210",
       "image": "headroom-mcp-wolfi",
       "tag": "0.46.0-wolfi-v1",
@@ -18784,7 +18820,7 @@
       ],
       "reported_fix_version": null,
       "reported_installed_version": "0.69.0",
-      "last_reviewed": "2026-12-09",
+      "last_reviewed": "2026-12-17",
       "tracker_url": "https://www.cve.org/CVERecord?id=CVE-2026-119566",
       "official_fixed_version": "0.69.0",
       "patch_sha256": null,
@@ -18796,18 +18832,19 @@
             "images/bifrost-mcp/Dockerfile.wolfi",
             "images/bifrost-mcp/SECURITY-20261110.md",
             "images/bifrost-mcp/SECURITY-20261201.md",
-            "images/bifrost-mcp/SECURITY-20261209.md"
+            "images/bifrost-mcp/SECURITY-20261209.md",
+            "images/bifrost-mcp/SECURITY-20261217.md"
           ],
           "scan_status": "pending",
-          "scan_tag": "2.9.0-wolfi-v1",
-          "scan_digest": "sha256:a78fe902bf1dc97334feb181759931709513f25058d51ef0616d46a153212c0f",
+          "scan_tag": "2.9.1-wolfi-v3",
+          "scan_digest": "sha256:9cecc6bb24747846638ca7411bc198ec512fc05777198d5babcc5ed81710984d",
           "scan_url": null,
-          "latest_report_id": "bifrost-mcp-wolfi-xray-20261209",
+          "latest_report_id": "bifrost-mcp-wolfi-xray-20261217",
           "scan_result": "reported",
           "remediation_tag": null
         }
       },
-      "remaining": "The published 2.9.0-wolfi-v1 binary contains only common/model and common/expfmt from this module and omits Prometheus server remote_write and its Azure AD and Google IAM transports. Version 0.69.0 already contains the common client fix. Request scanner reconciliation for the confirmed manifest digest. Sibling published digests remain unverified."
+      "remaining": "Rechecked on 2026-12-17 for 2.9.1-wolfi-v3 (sha256:9cecc6bb24747846638ca7411bc198ec512fc05777198d5babcc5ed81710984d), same result. The published 2.9.0-wolfi-v1 binary contains only common/model and common/expfmt from this module and omits Prometheus server remote_write and its Azure AD and Google IAM transports. Version 0.69.0 already contains the common client fix. Request scanner reconciliation for the confirmed manifest digest. Sibling published digests remain unverified."
     },
     {
       "cve": "XRAY-1152119",
