@@ -15,6 +15,22 @@ An unset URL returns HTTP 503. Run `python3 images/bifrost-mcp/marketplace-smoke
 on a Docker host with loopback port 18080 free to verify the catalog and ZIP
 using disposable data.
 
+## Upgrade to 2.9.2
+
+The Wolfi image pins `transports/v2.9.2` at
+`8dd4e5ce78e8571546a0020561ae66b141cc4ceb`. It retains the
+same-origin Monaco patch, Git-backed skills marketplace checks, Go security
+pins and MCP body-limit regression test. The MCP Go replacement follows the
+new upstream commit `0ed7e16d8336`.
+
+The release adds config and pricing migrations for MCP OAuth, provider
+disconnect policy and pricing. Back up `/app/data` or the configured external
+stores before deployment. Verify virtual-key MCP access, skill editing and
+provider streaming after restart. Histogram weeks now begin Monday.
+A passing build and advisory Trivy scan do not establish Xray clearance.
+
+Upstream: [Bifrost HTTP v2.9.2 release](https://github.com/maximhq/bifrost/releases/tag/transports/v2.9.2).
+
 ## Upgrade to 2.9.1
 
 The Wolfi image pins upstream `transports/v2.9.1`. It uses the updated
