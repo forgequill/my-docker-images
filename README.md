@@ -21,9 +21,10 @@ Each image directory contains an `image.yaml` manifest. Refer to it for the curr
 
 ## Build and deployment
 
-Image-specific workflows in [`.github/workflows/`](.github/workflows/) call the shared [build workflow](.github/workflows/build-image.yml). Published images use explicit version and revision tags. The GHCR image format is `ghcr.io/rcamarda390/<image-name>:<version>-v<revision>`.
+Image-specific workflows in [`.github/workflows/`](.github/workflows/) call the shared [build workflow](.github/workflows/build-image.yml). Published images use explicit version and revision tags. New publications use `ghcr.io/forgequill/<image-name>:<tag>` and `docker.io/forgequill/<image-name>:<tag>` (versioned tags such as `<version>-v<revision>` or `<version>-wolfi-v<revision>`). Existing `docker.io/rcamarda390` tags remain at their original locations; do not infer that they exist in the new Docker Hub namespace. Verify the exact published digest before use.
 
 - [Development, publishing, validation, and troubleshooting](docs/OPERATIONS.md)
+- [ForgeQuill publishing policy and cutover](docs/FORGEQUILL_PUBLISHING.md)
 - [MCP build methodology](docs/MCP_BUILD_METHODOLOGY.md)
 - [Upstream project URLs](docs/PROJECT_URLS.md)
 - [Agent instructions](docs/AGENT_INSTRUCTIONS.md)

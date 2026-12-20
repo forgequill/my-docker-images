@@ -11,13 +11,15 @@ RestrictedPython, Tornado, cryptography, aiohttp, MCP, and pyasn1. Optional
 `ddtrace` and `pypdf` are excluded because this gateway does not enable the
 upstream `proxy-runtime` feature group that requires them.
 
-Published images use immutable tags:
+Future approved publications use immutable tags:
 
-- `ghcr.io/rcamarda390/litellm:1.113.4-vN`
-- `docker.io/rcamarda390/litellm:1.113.4-vN`
+- `ghcr.io/forgequill/litellm:1.113.4-vN`
+- `docker.io/forgequill/litellm:1.113.4-vN`
+
+Historical Docker Hub tags remain at `docker.io/rcamarda390/litellm`; verify the exact new target tag and digest before pulling.
 
 The manual `Build and publish LiteLLM image` workflow calculates the next
-revision from successfully published Docker Hub tags, smoke-tests the health
+revision from the exact version/suffix history across legacy Docker Hub, target Docker Hub and GHCR, smoke-tests the health
 endpoint, and blocks publication on HIGH/CRITICAL Trivy findings.
 
 LiteLLM 1.113.4 requires a master key at startup. Supply LITELLM_MASTER_KEY

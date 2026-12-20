@@ -21,11 +21,14 @@ This makes the resulting image reproducible and suitable for import into restric
 
 The current image manifests publish to both GitHub Container Registry (GHCR) and Docker Hub.
 
-The GHCR image format is:
+The canonical image destinations for new publications are:
 
 ```text
-ghcr.io/rcamarda390/<image-name>:<version>-v<revision>
+ghcr.io/forgequill/<image-name>:<tag>
+docker.io/forgequill/<image-name>:<tag>
 ```
+
+The tag is `<version>-v<revision>` (or `<version>-<suffix>-v<revision>`). Historical Docker Hub tags stay at `docker.io/rcamarda390`; use that namespace or an exact verified digest for existing deployments and rollback. See [ForgeQuill publishing policy](FORGEQUILL_PUBLISHING.md).
 
 Each `images/<target>/image.yaml` controls the target's upstream version, local image revision, build arguments, and publication behavior.
 
@@ -33,8 +36,9 @@ Check the target image's `image.yaml` for its publication settings.
 
 Published tags are immutable. A publish never overwrites an existing tag:
 
-- Callers with `revision_from_published_tag_count: true` take the next revision from Docker Hub: the highest `<version>-v<N>` (or `<version>-<tag_suffix>-v<N>` for suffixed lines such as `wolfi`) plus one. The `revision:` line in git is not read in this mode and is not updated, so Docker Hub is the source of truth.
-- `build-image.yml` also refuses any publish whose tag already exists in a target registry. A caller that forgets a revision mode fails the build instead of re-pushing a tag.
+- Callers with `revision_from_published_tag_count: true` use the highest numeric revision for the exact upstream version and suffix across legacy Docker Hub, authenticated target Docker Hub and public GHCR, plus one. They do not commit a revision bump. Failed/incomplete inventory requests abort rather than reset the sequence.
+- The final pre-push guard refuses existing or non-increasing revisions across all three histories. Other revision modes keep their own calculation and must pass this guard.
+- Publication is disabled unless explicitly approved on `forgequill/main` with `FORGEQUILL_PUBLISH_ENABLED=true`. The workflow uses `DOCKERHUB_FORGEQUILL_TOKEN`; never substitute the old token.
 - `images/headroom-model-hf` has no revision mode because its `prepare.py` and workflow paths hardcode the tag. A rebuild of the same revision fails until those are updated together.
 
 The preferred operational model is to perform image builds and publishing in a connected build environment rather than requiring Docker on the restricted Windows workstation.
@@ -93,7 +97,7 @@ For AWS workloads, credentials should not be copied into the Docker image.
 Clone the repository:
 
 ```bash
-git clone https://github.com/rcamarda390/my-docker-images.git
+git clone https://github.com/forgequill/my-docker-images.git
 cd my-docker-images
 ```
 

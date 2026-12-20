@@ -9,7 +9,7 @@ docker run --rm -i \
   -e EBAY_CLIENT_ID -e EBAY_CLIENT_SECRET -e EBAY_USER_REFRESH_TOKEN \
   -e EBAY_ENVIRONMENT=sandbox -e EBAY_READ_ONLY=true \
   -e EBAY_MCP_TOOLS=sell-inventory \
-  ghcr.io/rcamarda390/ebay-mcp:4.2.0-v1
+  ghcr.io/forgequill/ebay-mcp:4.2.0-v1
 ```
 
 The image verifies the tagged commit and its package version 3.0.0. CI tests initialization and tool discovery without network access. Real API calls require eBay connectivity. Review tool families before enabling writes.

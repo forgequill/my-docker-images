@@ -19,8 +19,8 @@ or change to existing Worklab deployments.
   digests, platforms, and smoke/scan results. Pause using the variable again
   if verification fails; it does not cancel an already-running publication.
 - Never dispatch an old revision or merge other image changes as part of
-  validation. Existing main still uses the old publishing workflow until
-  this PR is merged. Do not resume the scheduled agents before approval.
+  validation. PR #243 merged the new guarded workflow into main. Do not resume
+  scheduled agents or enable routine publishing before approval.
 
 ## Immutable revision continuity
 
@@ -44,9 +44,13 @@ tags; the built-in per-image concurrency serializes repository workflows,
 but cannot eliminate races with outside publishers.
 
 The PR validation workflow uses no publishing credentials and only runs
-mocked tests and a public read-only Bifrost registry probe. This does not prove
-the PAT's push permissions; that proof is deferred to the first separately
-authorized publication.
+mocked tests and a public read-only Bifrost registry probe. This did not prove the PAT's push permissions. The separately authorized
+[Bifrost pilot](https://github.com/forgequill/my-docker-images/actions/runs/50625268876)
+on 2026-12-20 did: both registries published and pulled `bifrost-mcp:2.9.2-wolfi-v2`
+by the identical digest `sha256:af02a42094eee6551ac2f0169e9757df8d764132a76fb68b50ed84e281263dfa`.
+The linux/amd64 and Git checks passed. Trivy reported 8 HIGH and 0 CRITICAL
+findings under advisory policy; this was publishing validation, not deployment clearance.
+Leave the gate false after the pilot until Robert approves routine publishing.
 
 ## Rollback
 

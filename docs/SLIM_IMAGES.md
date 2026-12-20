@@ -16,7 +16,7 @@ Repo policy already: immutable tag `<upstream_version>-v<revision>`. Keep it.
 | --- | --- |
 | Repo | `slim-<software>` e.g. `slim-archify` |
 | Tag | `<upstream_version>-v<revision>` e.g. `3.1.0-v1` |
-| Full | `ghcr.io/rcamarda390/slim-archify:3.1.0-v1` (+ docker.io mirror) |
+| Full | `ghcr.io/forgequill/slim-archify:3.1.0-v1` (verified in the post-rename GHCR tag inventory; old Docker Hub mirror stays at its original namespace) |
 | Dir | `images/slim-archify/` (`Dockerfile`, `image.yaml`) |
 | Workflow | `.github/workflows/build-slim-archify.yml` → shared `build-image.yml` |
 | Label | `slim.payload.software`, `slim.payload.version`, `slim.payload.path=/payload`, `slim.payload.install=<none|npm-ci|pip|...>` |
@@ -58,7 +58,7 @@ Rule: whatever gets scanned must equal whatever runs. C breaks that → prefer A
 
 1. Build time (best, immutable):
 ```dockerfile
-COPY --from=ghcr.io/rcamarda390/slim-archify:3.1.0-v1@sha256:<digest> /payload /opt/archify
+COPY --from=ghcr.io/forgequill/slim-archify:3.1.0-v1@sha256:<digest> /payload /opt/archify
 ```
 Works only if build host reaches registry/Artifactory remote. Target image then re-scanned as a whole. Fits `images/*/Dockerfile` pattern.
 
@@ -94,6 +94,8 @@ Every slim image MUST contain, at fixed paths:
 - Node binary statically bundles V8/OpenSSL/zlib/etc, so Xray flags it by Node version. Needs from target: glibc, libstdc++, libgcc_s. Recorded in `manifest.json` → `node.needs`.
 - Bump Node = bump the digest in the Dockerfile + `NODE_MAJOR` if major changes; revision `v+1`.
 
+For new approved slim payload releases, use the exact `docker.io/forgequill/<image>:<tag>@sha256:<digest>` reported by the release workflow. The baked `images/slim-archify/AGENT.md` examples retain their legacy artifact reference until an explicitly revisioned image build updates that payload.
+
 ## 8. Q&A
 
 **Fully install archify, then copy the folder — works?** Yes, and for archify copy IS the install. General rule: tree copy works when install output is relocatable: pure JS/static files, same arch + libc, no absolute paths, no post-install writes outside the tree, no OS package db. Breaks for: apt/apk packages, Python venvs (absolute shebangs — install at same path as target), native modules built vs different libc/Node ABI. Mark per software in `manifest.json` → `method`.
@@ -122,5 +124,5 @@ Default = build time. Startup only when payload truly optional/swappable. Never 
 ## Next steps
 
 1. Dispatch `build-slim-archify.yml`, read first failure if any.
-2. Xray scan `docker.io/rcamarda390/slim-archify:3.1.0-v1`.
+2. Xray scan the exact retained legacy artifact `docker.io/rcamarda390/slim-archify:3.1.0-v1` if using that revision. For a new approved publication, use the verified `docker.io/forgequill/slim-archify:<tag>` and its digest; historical Docker Hub tags were not copied.
 3. Add consumer `COPY --from` to chosen target image, rescan.

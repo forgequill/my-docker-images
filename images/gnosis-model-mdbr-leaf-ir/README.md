@@ -30,7 +30,7 @@ Tags start at `1.0.0-v1`. Serialized publications choose the next revision
 from published Docker Hub tags; no latest tag is published. Download dates
 record actual preparation time, so rebuilds can have different digests.
 
-Extraction (container is created, never started):
+Extraction of the retained legacy Docker Hub artifact (container is created, never started). The exact published tag is not assumed to exist under the ForgeQuill Docker Hub namespace. For future separately approved builds, verify the new publication reference and digest first:
 
 ```sh
 docker pull rcamarda390/gnosis-model-mdbr-leaf-ir:1.0.0-v1

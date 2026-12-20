@@ -8,7 +8,7 @@ Gnosis MCP upstream is **https://github.com/nicholasglazer/gnosis-mcp** (release
 
 The image installs that project's own tagged release, hash-locked in `requirements.lock`, so the build never pulls a mutable GitHub archive. The installable file is the release artifact of the same GitHub release; its version always equals the GitHub tag. Do not treat it as a separate upstream, fork or version stream.
 
-Version checks: compare `image.yaml` `upstream_version` with the latest GitHub release/tag. Unreleased commits on GitHub `main` are not candidates.
+Version checks: compare `image.wolfi.yaml` `upstream_version` with the latest GitHub release/tag. Unreleased commits on GitHub `main` are not candidates.
 
 The repository contains an air-gap-oriented Gnosis MCP image at:
 
@@ -16,7 +16,7 @@ The repository contains an air-gap-oriented Gnosis MCP image at:
 images/gnosis-mcp/
 ```
 
-Current release metadata: [image.yaml](../../images/gnosis-mcp/image.yaml).
+Current Wolfi release metadata: [image.wolfi.yaml](../../images/gnosis-mcp/image.wolfi.yaml). The retained [image.yaml](../../images/gnosis-mcp/image.yaml) describes the retired Debian build.
 
 Its purpose is to provide a self-hosted MCP documentation server suitable for restricted/offline runtime environments.
 
@@ -67,9 +67,9 @@ gnosis-mcp serve --transport streamable-http --rest
 
 The image also includes security-hardening work, including Python 3.13 and Debian package updates. Security scanner findings should remain a release gate when a critical base-library vulnerability does not yet have an upstream distribution fix.
 
-### Build and publish
+### Historical Debian build and publish process (retired workflow)
 
-The Gnosis workflow validates relevant pull requests without publishing. Changes
+The former Debian Gnosis workflow validates relevant pull requests without publishing. Changes
 under the image directory merged to main build and publish automatically; manual
 workflow dispatch also publishes. Run titles explicitly identify Gnosis.
 
@@ -89,7 +89,7 @@ regenerating requirements.lock, and validating compatibility before publication.
 
 `Dockerfile.wolfi` + `image.wolfi.yaml` build `gnosis-mcp:<version>-wolfi-v<revision>`
 through `build-gnosis-mcp-wolfi.yml` (dispatch/PR only; publishes from `main` only). The Debian workflow was removed.
-The Debian Dockerfile is kept in the repo but has no workflow.
+The Debian Dockerfile is kept in the repo but has no workflow. Future approved Wolfi publications target `docker.io/forgequill/gnosis-mcp` and `ghcr.io/forgequill/gnosis-mcp`; legacy Docker Hub tags remain under `rcamarda390`. The next revision is the highest exact version/suffix revision across the three registry histories plus one. See the [ForgeQuill publishing policy](../FORGEQUILL_PUBLISHING.md).
 Stock Wolfi base, locked wheels, no CVE carries (no glibc/dash/SQLite/zlib/tokenizers
 rebuilds), no package removals; glibc >= 2.44-r8 and zlib >= 1.3.2.1_rc20260601-r0
 asserted. Scan is advisory. Baseline candidate: not deployable until its scan is reviewed.
