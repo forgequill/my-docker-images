@@ -4,7 +4,7 @@ This image intentionally follows the upstream `rohitg00/agentmemory` deployment 
 
 ## Upstream components
 
-- AgentMemory: `0.9.37`
+- AgentMemory: `0.9.38`
 - iii engine: `0.25.1`
 - iii SDK: `0.25.1`
 - Runtime base: Wolfi with Node.js 26
@@ -41,6 +41,21 @@ The first build of a new upstream version is published as `UPSTREAM_VERSION-wolf
 ## Runtime data
 
 Persist `/data` for AgentMemory state and the generated HMAC secret. Port `3111` exposes the AgentMemory HTTP service and health endpoint. The image starts with graph extraction, consolidation, auto-compression, and context injection disabled; enable graph extraction and consolidation only after the Headroom path is validated.
+
+## Upgrade to 0.9.38
+
+Upgrade the server and MCP bridge together. The iii engine/SDK stays at
+0.25.1. This release improves recall diagnostics and MCP reconnection.
+Remote Pi and filesystem-watcher integrations now require HTTPS, even
+without a secret. Keep existing scope configuration; the optional
+`AGENTMEMORY_PROJECT_FROM_CWD=1` is not enabled by this image.
+
+The source code targeted by the five downstream compatibility patches
+remains applicable at the v0.9.38 tag. The build checks the actual npm
+bundle patch matches and runs the existing offline/runtime regressions.
+Back up persistent /data before deploying.
+
+Upstream: https://github.com/rohitg00/agentmemory/releases/tag/v0.9.38
 
 ## Upgrade to 0.9.37
 
