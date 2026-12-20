@@ -16,8 +16,7 @@ RHEL EC2 runners. Not an MCP server; there is no service or health endpoint.
 ## Tag
 
 `<upstream_version>-v<revision>`, e.g. `claude2.1.300-cline3.0.71-v1`.
-`revision` resets to `v1` per version pair and is derived from published
-Docker Hub tags. Published to GHCR and Docker Hub only; mirror to Artifactory
+The next `revision` for the exact version pair is derived from legacy Docker Hub, target Docker Hub and GHCR histories; `v1` is valid only when no matching revision exists. Published to GHCR and Docker Hub only; mirror to Artifactory
 manually. No `latest`.
 
 ## Runtime configuration

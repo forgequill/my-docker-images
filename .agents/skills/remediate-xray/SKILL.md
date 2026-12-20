@@ -1,6 +1,6 @@
 ---
 name: remediate-xray
-description: Remediate and persist Xray or Trivy Docker-image findings in rcamarda390/my-docker-images. Use when the user provides security findings, requests shared-component patch reuse across images, asks to recheck open vulnerabilities for fixes, or supplies a post-build scan for reconciliation.
+description: Remediate and persist Xray or Trivy Docker-image findings in forgequill/my-docker-images. Use when the user provides security findings, requests shared-component patch reuse across images, asks to recheck open vulnerabilities for fixes, or supplies a post-build scan for reconciliation.
 ---
 
 # Remediate Xray Docker findings
@@ -8,7 +8,7 @@ description: Remediate and persist Xray or Trivy Docker-image findings in rcamar
 ## Load the current repository process
 
 Use the configured GitHub plugin for
-https://github.com/rcamarda390/my-docker-images.
+https://github.com/forgequill/my-docker-images.
 Read the current default branch and relevant open PRs before changes.
 If the shared security process is still in an open PR, read and extend that
 branch rather than creating overlapping remediation work. Initially it is
@@ -49,7 +49,8 @@ For a new report, follow the shared process end to end:
    Preserve existing workflow/tag rules. Reuse an overlapping open PR.
 6. Run meaningful checks and existing image CI. Inspect failures and fix their
    root cause. Record exact commit, run, tag and digest when available.
-   Do not merge/publish unless the user has authorized it in the session.
+   Do not merge/publish unless the user has authorized it in the session. Follow the
+   ForgeQuill publishing gate and preserve exact legacy Docker Hub tags/digests in evidence.
 7. Report PR, validation/build state, actual remediations and remaining issues
    briefly. Claim Xray clearance only from a post-build scan of the exact digest.
 

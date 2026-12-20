@@ -22,16 +22,15 @@ The Dockerfile downloads the pinned model revision during the connected build, v
 
 The published image is named `agentmemory-mcp` in both registries:
 
-- Docker Hub: `docker.io/rcamarda390/agentmemory-mcp`
-- GHCR: `ghcr.io/rcamarda390/agentmemory-mcp`
+- Docker Hub (new publications): `docker.io/forgequill/agentmemory-mcp`
+- GHCR: `ghcr.io/forgequill/agentmemory-mcp`
+- Legacy Docker Hub: `docker.io/rcamarda390/agentmemory-mcp` (existing tags remain there; do not assume they were copied).
 
-The source repository is `rcamarda390/my-docker-images`; the image's OCI source
-label links the GHCR package to this repository. Earlier images published as
+The source repository is `forgequill/my-docker-images`. Historical OCI source labels may still show the former owner; update them only in a separately authorized revisioned release. Earlier images published as
 `agentmemory` remain under their original name. This name change does not rename
 the application, its HTTP paths, or the persistent `agentmemory-data` volume.
 
-Revision lookup uses published Docker Hub tags under `agentmemory-mcp`, so the
-old `agentmemory` tag history does not determine the next revision. After a
+Revision lookup uses legacy Docker Hub, target Docker Hub and public GHCR tags under `agentmemory-mcp`, so the old `agentmemory` image name does not determine the next revision. After a
 successful main-branch publication, set `AGENTMEMORY_IMAGE_TAG` to the exact
 versioned tag reported in the Actions summary before using `docker-compose.yml`
 or the validation command below. The compose file requires this value instead
@@ -176,7 +175,7 @@ On the next AgentMemory bump, the patch's version assertion will stop the build.
 The image build runs `/usr/local/lib/agentmemory/offline-embedding-smoke.mjs` in a `RUN --network=none` layer. The image-specific workflow repeats the test in a disposable container with `--network none` and then checks `/agentmemory/livez`. To run the embedding check locally:
 
 ```bash
-docker run --rm --network none "docker.io/rcamarda390/agentmemory-mcp:${AGENTMEMORY_IMAGE_TAG:?Set AGENTMEMORY_IMAGE_TAG to the exact published tag}" --offline-embedding-test
+docker run --rm --network none "${AGENTMEMORY_IMAGE_REPO:?Set AGENTMEMORY_IMAGE_REPO to the verified registry/image}:${AGENTMEMORY_IMAGE_TAG:?Set AGENTMEMORY_IMAGE_TAG to the exact published tag}" --offline-embedding-test
 ```
 
 The expected result is `dimensions=384` with `remote_models=false`.
@@ -187,7 +186,7 @@ See [SECURITY-20261002.md](SECURITY-20261002.md) for the Xray findings,
 patched components, required runtime libraries, and unresolved findings.
 Pull requests affecting this image now run the existing build, offline runtime
 smoke, health, and advisory Trivy checks without publishing or consuming a tag.
-Merging a validated image change publishes on main using the next published revision.
+Merging a validated image change triggers the main workflow. Publication requires the explicit ForgeQuill gate and approved rollout. For new Docker Hub tags set `ARTIFACTORY_REGISTRY=docker.io/forgequill` only after the exact tag/digest is verified; the legacy compose default is deliberately unchanged.
 
 ## Security follow-up: 2026-10-12
 

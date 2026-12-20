@@ -6,7 +6,13 @@
 > `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` are discovery/adaptor files only.
 > Do not duplicate repository policy in agent-specific files. Update this document instead.
 
-Repository: `https://github.com/rcamarda390/my-docker-images`
+Repository: `https://github.com/forgequill/my-docker-images`
+
+## Namespace and publishing policy
+
+Use `forgequill` for new GitHub work and canonical GHCR references. Future approved Docker Hub publications target `docker.io/forgequill`. The former Docker Hub namespace `docker.io/rcamarda390` is retained for exact historical artifacts and rollback; do not infer that those tags have been copied. Preserve dated security evidence, digest-pinned references, deployed compose defaults, package-maintainer identities, and scanner-contract labels. Only update OCI source URL labels on a separately approved, revisioned image build.
+
+The [ForgeQuill publishing policy](FORGEQUILL_PUBLISHING.md) is authoritative for cutover. Publication requires the explicit `FORGEQUILL_PUBLISH_ENABLED=true` repository variable, canonical owner, main ref and approved trigger. Do not set or enable the gate or dispatch a publishing run without Robert's authorization. Use the staged `DOCKERHUB_FORGEQUILL_TOKEN` secret via the shared workflow; never read or record the token value. Keep legacy credentials and images unchanged.
 
 ## Purpose
 
@@ -37,7 +43,7 @@ Do not assume all images use identical build, scan, smoke-test, or revision beha
 
 ## GitHub access
 
-For work in `github.com/rcamarda390`, use the GitHub integration configured for the active agent session as the primary repository interface.
+For work in `github.com/forgequill`, use the GitHub integration configured for the active agent session as the primary repository interface.
 
 - Use it to inspect repositories, files, branches, pull requests, Actions, issues, and reviews.
 - Use its branch, file-update, commit, pull-request, and workflow controls for repository changes and builds.
@@ -88,7 +94,7 @@ Rules:
 - Preserve registry publication behavior unless explicitly asked to change it.
 - MCP images use immutable explicit tags: `<upstream_version>-v<revision>`.
 - Do not publish `latest` for MCP images unless repository policy is explicitly changed.
-- New upstream releases normally restart the local image revision at `v1`.
+- New upstream releases normally start at `v1` only when the complete matching version/suffix history across legacy Docker Hub, target Docker Hub and GHCR has no existing revision. The published-tag revision mode selects the highest existing revision plus one; other modes are subject to the same final non-regression guard.
 - Security/package/build-only changes on the same upstream release increment the local `vN`.
 
 ### Revision behavior is workflow-specific

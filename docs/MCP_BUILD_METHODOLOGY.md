@@ -3,15 +3,12 @@
 The MCP images built by this repository are published with the same versioned
 tag in both registries:
 
-- `ghcr.io/rcamarda390/<image>:<upstream-version>-v<revision>`
-- `docker.io/rcamarda390/<image>:<upstream-version>-v<revision>`
+- `ghcr.io/forgequill/<image>:<upstream-version>-v<revision>`
+- `docker.io/forgequill/<image>:<upstream-version>-v<revision>`
 
 The current images are `agentmemory-mcp`, `gnosis-mcp`, `sooperset-mcp-atlassian`,
 `bifrost-mcp`, `headroom-mcp`, and `sqz-mcp`. Their metadata is human-edited
-in `images/<image-dir>/image.yaml`. Published MCP builds automatically
-increment and commit the image revision. When `upstream_version` changes, the
-revision resets to `1`; pull request validation builds do not consume
-revisions. Image-specific Docker build arguments are also defined there.
+in `images/<image-dir>/image.yaml`. Revision handling is workflow-specific. The published-tag mode selects the highest matching upstream version/suffix revision across legacy Docker Hub, new Docker Hub and GHCR plus one; other modes retain their calculation and must pass the same final collision guard. A new version begins at `v1` only when its complete matching history is empty. Pull request validation builds do not consume revisions. Old Docker Hub tags remain in `docker.io/rcamarda390`; no historical tag copy is implied. Image-specific Docker build arguments are also defined there.
 
 All repository images are published for `linux/amd64` only, matching the
 air-gapped RHEL EC2 deployment. The shared `build-image.yml` default and
@@ -31,30 +28,24 @@ The `sqz-mcp` build vendors `images/sqz-mcp/Cargo.lock` because its upstream
 repository does not commit a lockfile. Regenerate that lockfile with
 `cargo generate-lockfile` whenever `SQZ_VERSION` changes.
 
-Image builds are manual: each image caller workflow is triggered with
-`workflow_dispatch`, so pull requests and scheduled runs do not build or publish
-images. Run the workflow for the image you want to build. `headroom-mcp` is the
-one exception — it also builds on a push to `main` under
-`images/headroom-mcp/**`, which matters when bumping its version (below).
+Inspect the actual image caller workflow: some support manual dispatch and pull-request validation, and some also build on path-filtered pushes to main. Pull requests do not publish images. A main-branch publication requires explicit authorization and `FORGEQUILL_PUBLISH_ENABLED=true`. Do not dispatch a publishing workflow simply to verify documentation.
 
 `headroom-mcp` currently ships a downstream source patch for Cline's
 OpenAI-compatible Bedrock transport. The main `Dockerfile` applies that patch
 inside its builder stage and runs the regression suite before the finished venv
 enters the runtime image. Bumping `upstream_version` therefore takes one build,
-and the shared workflow resets every new upstream release to revision `v1`.
+and the shared workflow selects the next revision for that exact upstream version and tag suffix (normally `v1` if no matching history exists).
 The full procedure, including how to re-verify the patch against the new release
 before building, is in
 [`images/headroom-mcp/CLINE_BEDROCK.md`](../images/headroom-mcp/CLINE_BEDROCK.md).
 
 `gnosis-mcp` currently means the air-gap build: its ONNX embedding model is
-pre-bundled and the image is labeled with `gnosis.airgap=true`. The air-gap
-variant is not represented by a tag suffix. MCP workflows publish versioned
+pre-bundled and the image is labeled with `gnosis.airgap=true`. Current Wolfi publications use the `wolfi` suffix; retained historical Debian tags may have no suffix. These histories stay separate. MCP workflows publish versioned
 tags only and do not publish `latest`, `latest-airgap`, or `-build-*` tags.
 
 Each image has an individual caller workflow. The shared
 `.github/workflows/build-image.yml` workflow owns checkout, metadata parsing,
-GHCR authentication with `GITHUB_TOKEN`, Docker Hub authentication with
-`vars.DOCKERHUB_USERNAME` and `secrets.DOCKERHUB_TOKEN`, and dual publishing.
+GHCR authentication with `GITHUB_TOKEN`, Docker Hub authentication as `forgequill` with `secrets.DOCKERHUB_FORGEQUILL_TOKEN`, and dual publishing. See [ForgeQuill publishing policy](FORGEQUILL_PUBLISHING.md) for authorization and exact registry verification.
 Image-specific smoke tests remain in the caller workflows. Gnosis candidates
 are also scanned with Trivy for HIGH and CRITICAL vulnerabilities, including
 unfixed findings, before any registry login or publication. Scan findings are

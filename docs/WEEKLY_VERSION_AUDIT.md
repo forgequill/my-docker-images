@@ -5,7 +5,7 @@
 - Frequency: Weekly, Monday at 7:00 AM America/New_York (Eastern; DST-aware).
 - Execution: ChatGPT cloud scheduled task, separately configured; this document does not create or activate it.
 - Mode: Read-only; **do not** edit image versions, create PRs, merge PRs, run builds, or publish images.
-- Repository: https://github.com/rcamarda390/my-docker-images (default branch).
+- Repository: https://github.com/forgequill/my-docker-images (default branch).
 - References: [PROJECT_URLS.md](PROJECT_URLS.md), image manifests, Dockerfiles, lockfiles, workflows and release notes.
 
 ## Audit inventory
