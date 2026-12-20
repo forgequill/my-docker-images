@@ -1,5 +1,5 @@
 // patch-worker-offline-embeddings.mjs: load the offline model loader in the compose-launched worker.
-// AgentMemory 0.9.37 renders the worker as `node [heapFlag] dist/index.mjs` and forwards only an
+// AgentMemory 0.9.38 renders the worker as `node [heapFlag] dist/index.mjs` and forwards only an
 // allowlisted environment, so the image NODE_OPTIONS never reaches it. Without the loader
 // Transformers.js tries Hugging Face and local embeddings fail with "fetch failed" offline.
 // transformers-offline.mjs defaults to the baked model paths, so no env vars are needed.
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const root = process.env.AGENTMEMORY_ROOT || '/opt/agentmemory';
 const pkg = join(root, 'node_modules/@agentmemory/agentmemory');
-assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.37', 'revalidate worker launch patch on upstream upgrades');
+assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.38', 'revalidate worker launch patch on upstream upgrades');
 const file = join(pkg, 'dist/cli.mjs');
 const source = readFileSync(file, 'utf8');
 // Bundlers can drop redundant parentheses around the spread conditional.
