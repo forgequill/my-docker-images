@@ -1,0 +1,55 @@
+# ForgeQuill forward-only registry publishing
+
+The canonical destinations are `ghcr.io/forgequill/<image>:<tag>` and
+`docker.io/forgequill/<image>:<tag>`. Existing `docker.io/rcamarda390`
+artifacts stay in place; there is no historical tag copy, overwrite, deletion,
+or change to existing Worklab deployments.
+
+## Cutover (do not activate until Robert approves)
+
+- The Docker Hub individual account is `forgequill`. Its repository Read & Write
+  PAT is staged in Actions secret `DOCKERHUB_FORGEQUILL_TOKEN`. Keep legacy
+  `DOCKERHUB_TOKEN` and `DOCKERHUB_USERNAME` untouched for now.
+- The reusable workflow rejects publication unless the repository owner is
+  `forgequill`, the ref is `refs/heads/main`, the event is a push or manual
+  dispatch, and repository variable `FORGEQUILL_PUBLISH_ENABLED` is exactly
+  `true`. Leave the variable unset or false during review and testing.
+- After approval, set the variable and dispatch **one** selected main workflow.
+  Verify the new public repository, both versioned references, manifest
+  digests, platforms, and smoke/scan results. Pause using the variable again
+  if verification fails; it does not cancel an already-running publication.
+- Never dispatch an old revision or merge other image changes as part of
+  validation. Existing main still uses the old publishing workflow until
+  this PR is merged. Do not resume the scheduled agents before approval.
+
+## Immutable revision continuity
+
+All three histories are inventoried: legacy public Docker Hub, authenticated
+target Docker Hub, and public GHCR. The published-tag revision mode uses the
+highest numeric revision for the exact upstream version and suffix, plus one.
+For example, old Hub v3, new Hub absent, GHCR v5 produces v6. A new upstream
+version starts at v1 if the complete matching histories have no revisions.
+Other revision modes keep their configured calculation but a candidate at or
+below the maximum is rejected. A second inventory immediately before the
+push refuses collisions or regression.
+
+Unexpected HTTP/JSON/pagination/authorization errors abort, not reset to v1.
+The target account is inventoried with a short-lived Docker API token exchanged
+from the staged PAT only during publication. GHCR lookups use a public
+pull-scoped token; no registry writes occur during lookup. New GHCR package
+names (not yet accessible via public tag listing) must be onboarded explicitly
+rather than silently treating access errors as absence. Legacy Docker Hub
+repositories must remain public/readable. Do not manually push competing
+tags; the built-in per-image concurrency serializes repository workflows,
+but cannot eliminate races with outside publishers.
+
+The PR validation workflow uses no publishing credentials and only runs
+mocked tests and a public read-only Bifrost registry probe. This does not prove
+the PAT's push permissions; that proof is deferred to the first separately
+authorized publication.
+
+## Rollback
+
+Set `FORGEQUILL_PUBLISH_ENABLED=false` and check for running jobs before
+considering reverting the workflow. Retain both old and new image references,
+digest evidence, and old access until a separate retirement decision.
