@@ -1,0 +1,84 @@
+# One-time migration of already published immutable artifacts; never builds.
+name: Copy existing Atlassian to ForgeQuill Docker Hub
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Type COPY-ATLASSIAN-20261221 to authorize only the pinned Atlassian artifact'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: sooperset-mcp-atlassian
+            tag: 0.24.10-v3
+            digest: sha256:a869e772f10a3a6ca4762499e5045a4656a6e2319a4d01b266e77d426ecfa312
+    concurrency:
+      group: sooperset-mcp-atlassian-publish
+      cancel-in-progress: false
+    steps:
+      - name: Enforce scoped approval and repository gate
+        env:
+          APPROVAL: ${{ inputs.approval }}
+          GATE: ${{ vars.FORGEQUILL_PUBLISH_ENABLED }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = forgequill/my-docker-images
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GATE" = true
+          test "$APPROVAL" = COPY-ATLASSIAN-20261221
+      - uses: actions/checkout@v4
+      - name: Install registry copy utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+      - name: Copy pinned manifest to Docker Hub without rebuilding
+        env:
+          IMAGE: ${{ matrix.image }}
+          TAG: ${{ matrix.tag }}
+          DIGEST: ${{ matrix.digest }}
+          FORGEQUILL_HUB_PAT: ${{ secrets.DOCKERHUB_FORGEQUILL_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="ghcr.io/forgequill/$IMAGE"
+          dst="docker.io/forgequill/$IMAGE:$TAG"
+          auth="$RUNNER_TEMP/forgequill-copy-auth.json"
+          public_auth="$RUNNER_TEMP/forgequill-public-auth.json"
+          trap 'rm -f "$auth" "$public_auth"' EXIT
+          printf '{}\n' > "$public_auth"
+          actual=$(skopeo inspect --authfile "$public_auth" --raw "docker://$src:$TAG" | sha256sum | cut -d ' ' -f1)
+          test "sha256:$actual" = "$DIGEST"
+          # Inventory through the existing fail-closed helper, including private repo checks.
+          presence=$(PYTHONPATH=tools python3 - <<'PY'
+          import os
+          from registry_revisions import hub_tags, target_headers, TARGET, highest_revision
+          image, tag = os.environ["IMAGE"], os.environ["TAG"]
+          tags = hub_tags(TARGET, image, target_headers())
+          version, rev = tag.rsplit("-v", 1)
+          if tag in tags:
+              print("present")
+          elif highest_revision(tags, version, "") > int(rev):
+              raise SystemExit("Refusing to publish older revision than target history")
+          else:
+              print("absent")
+          PY
+          )
+          if [ "$presence" = present ]; then
+            echo "Destination already exists; verifying without overwrite."
+          elif [ "$presence" = absent ]; then
+            printf '%s' "$FORGEQUILL_HUB_PAT" | skopeo login --authfile "$auth" --username forgequill --password-stdin docker.io
+            skopeo copy --all --preserve-digests --src-authfile "$public_auth" --dest-authfile "$auth" "docker://$src@$DIGEST" "docker://$dst"
+          else
+            exit 1
+          fi
+          actual=$(skopeo inspect --authfile "$public_auth" --raw "docker://$dst" | sha256sum | cut -d ' ' -f1)
+          test "sha256:$actual" = "$DIGEST"
+          printf 'Verified public immutable destination: %s@%s\n' "$dst" "$DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"
