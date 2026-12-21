@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
 # GitHub MCP Server on a stock Wolfi runtime, following the bifrost-mcp Wolfi
-# pattern. Upstream tag v2.3.0 is cloned and verified against its commit. The
+# pattern. Upstream tag v2.4.1 is cloned and verified against its commit. The
 # UI is built with the same Node/Go toolchain pins upstream uses. The runtime
 # stage has no package removals, so the scan shows what the Wolfi base ships.
 
 ARG WOLFI_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:65e1acb87a2bf356b92c5f70f3980f03b4bb51dfd483c834e01557525f15c1d9
-ARG GITHUB_MCP_VERSION=2.3.0
-ARG GITHUB_MCP_COMMIT=c6b62954c062b3ad779f4e208716e09cb4a723e0
+ARG GITHUB_MCP_VERSION=2.4.1
+ARG GITHUB_MCP_COMMIT=f93e28a5369e3519df8a5edbad0cb7e1df10a76b
 
 FROM alpine:3.23.5@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40 AS source
 ARG GITHUB_MCP_VERSION
@@ -18,7 +18,7 @@ RUN apk upgrade --no-cache \
        https://github.com/github/github-mcp-server.git /src \
     && test "$(git -C /src rev-parse HEAD)" = "$GITHUB_MCP_COMMIT"
 
-# Same Node and Go image digests upstream's Dockerfile pins for v2.3.0.
+# Node image matches upstream v2.4.1. Go 1.27.5 fixes stdlib CVE-2026-97044/97048/97049/97050/97053.
 FROM node:26-alpine@sha256:e88a35be04478413b7c71c455cd9865de9b9360e1f43456be5951032d7ac1a66 AS ui-build
 WORKDIR /app
 COPY --from=source /src/ui/package*.json ./ui/
@@ -27,12 +27,12 @@ COPY --from=source /src/ui/ ./ui/
 # Vite writes straight to pkg/github/ui_dist, which the Go embed reads.
 RUN mkdir -p ./pkg/github/ui_dist && cd ui && npm run build
 
-FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
+FROM golang:1.27.5-alpine3.25@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS builder
 ARG GITHUB_MCP_VERSION
 ARG GITHUB_MCP_COMMIT
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 # Assert the upstream version, which includes the CVE-2026-78669 fix.
-ARG GO_NET_VERSION=v0.62.0
+ARG GO_NET_VERSION=v0.65.0
 WORKDIR /build
 # The digest selects the image, so confirm it carries the toolchain named here.
 RUN go version | grep -qwF "go${GO_VERSION}"
@@ -41,9 +41,8 @@ ENV CGO_ENABLED=0 \
     GOTOOLCHAIN=local
 COPY --from=source /src/ ./
 COPY --from=ui-build /app/pkg/github/ui_dist/ ./pkg/github/ui_dist/
-# Carry the first fixed x/net release for CVE-2026-78661 until upstream pins it.
-RUN go get "golang.org/x/net@${GO_NET_VERSION}" \
-    && test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = "${GO_NET_VERSION}"
+# Upstream now includes the x/net security fix; assert without overriding its module graph.
+RUN test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = "${GO_NET_VERSION}"
 RUN go build \
       -ldflags="-s -w -X main.version=v${GITHUB_MCP_VERSION} -X main.commit=${GITHUB_MCP_COMMIT}" \
       -trimpath \
