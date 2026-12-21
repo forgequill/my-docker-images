@@ -114,6 +114,37 @@
   ],
   "reports": [
     {
+      "id": "bifrost-mcp-xray-20261221-prometheus",
+      "image": "bifrost-mcp-wolfi",
+      "tag": null,
+      "digest": null,
+      "finding_count": null,
+      "source": "User supplied Xray CSV row, 2026-12-21. Tag and manifest omitted; reported layer matches published Docker Hub forgequill/bifrost-mcp:2.9.2-wolfi-v2 linux/amd64 manifest. Layer independently downloaded and SHA-256 verified.",
+      "observations": [
+        {
+          "cve": "CVE-2026-119566",
+          "xray_id": "XRAY-1153753",
+          "component": "github.com/prometheus/common",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-522"
+          ],
+          "installed_version": "0.69.0",
+          "infected_range": "≤ 3.15.1",
+          "fix_version": null,
+          "source_component_id": "go://github.com/prometheus/common:0.69.0",
+          "source_id": "go://github.com/prometheus/common",
+          "component_physical_path": "sha256__5df5485d9ec8fd75008ec8a08db9d85abefc5bf681f6bdfa9e96f56747fb3be8.tar.gz/app/main/github.com/prometheus/common",
+          "applicability": "Not Covered"
+        }
+      ],
+      "correlated_registry_tag": "2.9.2-wolfi-v2",
+      "correlated_registry_digest": "sha256:af02a42094eee6551ac2f0169e9757df8d764132a76fb68b50ed84e281263dfa"
+    },
+    {
       "id": "gitlab-mcp-server-wolfi-xray-20261210",
       "image": "gitlab-mcp-server-wolfi",
       "tag": "3.8.0-wolfi-v1",
@@ -18995,7 +19026,7 @@
       ],
       "reported_fix_version": null,
       "reported_installed_version": "0.69.0",
-      "last_reviewed": "2026-12-17",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://www.cve.org/CVERecord?id=CVE-2026-119566",
       "official_fixed_version": "0.69.0",
       "patch_sha256": null,
@@ -19008,7 +19039,8 @@
             "images/bifrost-mcp/SECURITY-20261110.md",
             "images/bifrost-mcp/SECURITY-20261201.md",
             "images/bifrost-mcp/SECURITY-20261209.md",
-            "images/bifrost-mcp/SECURITY-20261217.md"
+            "images/bifrost-mcp/SECURITY-20261217.md",
+            "images/bifrost-mcp/SECURITY-20261221.md"
           ],
           "scan_status": "pending",
           "scan_tag": "2.9.1-wolfi-v3",
@@ -19019,7 +19051,7 @@
           "remediation_tag": null
         }
       },
-      "remaining": "Rechecked on 2026-12-17 for 2.9.1-wolfi-v3 (sha256:9cecc6bb24747846638ca7411bc198ec512fc05777198d5babcc5ed81710984d), same result. The published 2.9.0-wolfi-v1 binary contains only common/model and common/expfmt from this module and omits Prometheus server remote_write and its Azure AD and Google IAM transports. Version 0.69.0 already contains the common client fix. Request scanner reconciliation for the confirmed manifest digest. Sibling published digests remain unverified."
+      "remaining": "Rechecked on 2026-12-17 for 2.9.1-wolfi-v3 (sha256:9cecc6bb24747846638ca7411bc198ec512fc05777198d5babcc5ed81710984d), same result. The published 2.9.0-wolfi-v1 binary contains only common/model and common/expfmt from this module and omits Prometheus server remote_write and its Azure AD and Google IAM transports. Version 0.69.0 already contains the common client fix. Request scanner reconciliation for the confirmed manifest digest. Sibling published digests remain unverified. New 2026-12-21 report layer matches forgequill/bifrost-mcp:2.9.2-wolfi-v2 amd64 manifest sha256:af02a42094eee6551ac2f0169e9757df8d764132a76fb68b50ed84e281263dfa; the verified layer binary has common model and expfmt function names and no Prometheus server path or remote_write string. Request Xray applicability review; other image digests remain unverified."
     },
     {
       "cve": "XRAY-1152119",
