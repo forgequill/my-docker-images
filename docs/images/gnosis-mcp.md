@@ -90,8 +90,9 @@ regenerating requirements.lock, and validating compatibility before publication.
 `Dockerfile.wolfi` + `image.wolfi.yaml` build `gnosis-mcp:<version>-wolfi-v<revision>`
 through `build-gnosis-mcp-wolfi.yml` (dispatch/PR only; publishes from `main` only). The Debian workflow was removed.
 The Debian Dockerfile is kept in the repo but has no workflow. Future approved Wolfi publications target `docker.io/forgequill/gnosis-mcp` and `ghcr.io/forgequill/gnosis-mcp`; legacy Docker Hub tags remain under `rcamarda390`. The next revision is the highest exact version/suffix revision across the three registry histories plus one. See the [ForgeQuill publishing policy](../FORGEQUILL_PUBLISHING.md).
-Stock Wolfi base, locked wheels, no CVE carries (no glibc/dash/SQLite/zlib/tokenizers
-rebuilds), no package removals; glibc >= 2.44-r8 and zlib >= 1.3.2.1_rc20260601-r0
+Stock Wolfi base, locked wheels, one CVE carry (`patches/anyio`, XRAY-1170984; see
+[2026-12-21 review](../security/XRAY-20261221.md)), no glibc/dash/SQLite/zlib/tokenizers
+rebuilds, no package removals; glibc >= 2.44-r8 and zlib >= 1.3.2.1_rc20260601-r0
 asserted. Scan is advisory. Baseline candidate: not deployable until its scan is reviewed.
 
 ### Wolfi v2: `query_embedding` hidden from `search_docs`

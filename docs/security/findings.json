@@ -96,6 +96,20 @@
       "report_id": "bifrost-mcp-wolfi-xray-20261217",
       "validation": "Matched the reported layer to the Docker Hub 2.9.1-wolfi-v3 linux/amd64 manifest; it is absent from v1 and v2. Inspected /app/main without running it. Build info shows prometheus/common v0.69.0. pclntab shows only common/model and common/expfmt, with no Prometheus server or remote_write code. No build change; Xray reconciliation requested.",
       "evidence": "images/bifrost-mcp/SECURITY-20261217.md"
+    },
+    {
+      "date": "2026-12-21",
+      "image": "gnosis-mcp-wolfi",
+      "report_id": "gnosis-mcp-wolfi-xray-20261221",
+      "validation": "Lock regenerated with only the filelock version changed; anyio stays at 4.14.2 because 4.16.0 is also unfixed and adds session-close error tracebacks. Lock installed with hashes enforced on Python 3.13, AnyIO patched and overlaid on the published v6 runtime: build assertions, AnyIO regression and network-disabled runtime smoke pass. The AnyIO regression fails on v6. Full Wolfi build runs in PR CI. Post-build Xray scan pending.",
+      "evidence": "docs/security/XRAY-20261221.md"
+    },
+    {
+      "date": "2026-12-21",
+      "image": "sooperset-mcp-atlassian",
+      "report_id": "sooperset-mcp-atlassian-xray-20261221",
+      "validation": "verify-xray.py passes inside the published v3 and v4 digests: both backports present and effective. Rows are version matches. FastMCP 3.4.16 lacks the fix; AnyIO has no fixed release. No image change.",
+      "evidence": "docs/security/XRAY-20261221.md"
     }
   ],
   "reports": [
@@ -12221,6 +12235,167 @@
           "summary": "OAuthProxy redeems one authorization code more than once under concurrency"
         }
       ]
+    },
+    {
+      "id": "gnosis-mcp-wolfi-xray-20261221",
+      "image": "gnosis-mcp-wolfi",
+      "tag": "0.17.5-wolfi-v6",
+      "digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+      "finding_count": 5,
+      "source": "User Xray CSV pasted 2026-12-21; layer matched to the published Docker Hub manifest",
+      "observations": [
+        {
+          "cve": "XRAY-1170984",
+          "xray_id": "XRAY-1170984",
+          "component": "anyio",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "cwe": [
+            "CWE-78"
+          ],
+          "installed_version": "4.14.2",
+          "infected_range": "4.5.0 ≤ Version ≤ 4.16.0",
+          "fix_version": null,
+          "source_component_id": "pypi://anyio:4.14.2",
+          "source_id": "pypi://anyio",
+          "component_physical_path": "sha256__83f69c20635c954a63fe542fe5fa69cde5d03e3c4bf851041bd78e86e66f9ef2.tar.gz/opt/venv/lib/python3.13/site-packages/anyio-4.14.2.dist-info/anyio:4.14.2",
+          "applicability": "Not Covered",
+          "summary": "AnyIO runs a single `PathLike` command through the shell, so an untrusted path component is command injection"
+        },
+        {
+          "cve": "XRAY-1173174",
+          "xray_id": "XRAY-1173174",
+          "component": "filelock",
+          "severity": "Medium",
+          "cvss": 4.4,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:L",
+          "cwe": [
+            "CWE-610"
+          ],
+          "installed_version": "4.2.4",
+          "infected_range": "4.2.1 ≤ Version < 4.3.0",
+          "fix_version": "4.3.0",
+          "source_component_id": "pypi://filelock:4.2.4",
+          "source_id": "pypi://filelock",
+          "component_physical_path": "sha256__83f69c20635c954a63fe542fe5fa69cde5d03e3c4bf851041bd78e86e66f9ef2.tar.gz/opt/venv/lib/python3.13/site-packages/filelock-4.2.4.dist-info/filelock:4.2.4",
+          "applicability": "Not Covered",
+          "summary": "ReadWriteLock can remove unrelated empty directories"
+        },
+        {
+          "cve": "XRAY-1173186",
+          "xray_id": "XRAY-1173186",
+          "component": "filelock",
+          "severity": "Low",
+          "cvss": 3.6,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L",
+          "cwe": [
+            "CWE-367"
+          ],
+          "installed_version": "4.2.4",
+          "infected_range": "4.2.1 ≤ Version < 4.3.0",
+          "fix_version": "4.3.0",
+          "source_component_id": "pypi://filelock:4.2.4",
+          "source_id": "pypi://filelock",
+          "component_physical_path": "sha256__83f69c20635c954a63fe542fe5fa69cde5d03e3c4bf851041bd78e86e66f9ef2.tar.gz/opt/venv/lib/python3.13/site-packages/filelock-4.2.4.dist-info/filelock:4.2.4",
+          "applicability": "Not Covered",
+          "summary": "SoftFileLock recovery can admit two holders through a foreign-owned record"
+        },
+        {
+          "cve": "XRAY-1173185",
+          "xray_id": "XRAY-1173185",
+          "component": "filelock",
+          "severity": "Low",
+          "cvss": 3.6,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:L",
+          "cwe": [
+            "CWE-345"
+          ],
+          "installed_version": "4.2.4",
+          "infected_range": "4.2.1 ≤ Version < 4.3.0",
+          "fix_version": "4.3.0",
+          "source_component_id": "pypi://filelock:4.2.4",
+          "source_id": "pypi://filelock",
+          "component_physical_path": "sha256__83f69c20635c954a63fe542fe5fa69cde5d03e3c4bf851041bd78e86e66f9ef2.tar.gz/opt/venv/lib/python3.13/site-packages/filelock-4.2.4.dist-info/filelock:4.2.4",
+          "applicability": "Not Covered",
+          "summary": "SoftFileLock recovery can admit two holders through a live break name"
+        },
+        {
+          "cve": "XRAY-1167863",
+          "xray_id": "XRAY-1167863",
+          "component": "filelock",
+          "severity": "Low",
+          "cvss": 2.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N",
+          "cwe": [
+            "CWE-667"
+          ],
+          "installed_version": "4.2.4",
+          "infected_range": "3.13.2 ≤ Version < 4.2.12",
+          "fix_version": "4.2.12",
+          "source_component_id": "pypi://filelock:4.2.4",
+          "source_id": "pypi://filelock",
+          "component_physical_path": "sha256__83f69c20635c954a63fe542fe5fa69cde5d03e3c4bf851041bd78e86e66f9ef2.tar.gz/opt/venv/lib/python3.13/site-packages/filelock-4.2.4.dist-info/filelock:4.2.4",
+          "applicability": "Not Covered",
+          "summary": "FileLock on Unix lets two processes hold one lock after another user removes the lock file"
+        }
+      ]
+    },
+    {
+      "id": "sooperset-mcp-atlassian-xray-20261221",
+      "image": "sooperset-mcp-atlassian",
+      "tag": "0.24.10-v3",
+      "digest": "sha256:a869e772f10a3a6ca4762499e5045a4656a6e2319a4d01b266e77d426ecfa312",
+      "finding_count": 2,
+      "source": "User Xray CSV pasted 2026-12-21; layer matched to the published Docker Hub manifest",
+      "observations": [
+        {
+          "cve": "XRAY-1170984",
+          "xray_id": "XRAY-1170984",
+          "component": "anyio",
+          "severity": "High",
+          "cvss": 7.5,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+          "cwe": [
+            "CWE-78"
+          ],
+          "installed_version": "4.16.0",
+          "infected_range": "4.5.0 ≤ Version ≤ 4.16.0",
+          "fix_version": null,
+          "source_component_id": "pypi://anyio:4.16.0",
+          "source_id": "pypi://anyio",
+          "component_physical_path": "sha256__61ad48562f14556238f351d592c9fd62b3c076a73683e2301e84eb80af3a63a0.tar.gz/app/.venv/lib/python3.14/site-packages/anyio-4.16.0.dist-info/anyio:4.16.0",
+          "applicability": "Not Covered",
+          "summary": "AnyIO runs a single `PathLike` command through the shell, so an untrusted path component is command injection"
+        },
+        {
+          "cve": "XRAY-1172858",
+          "xray_id": "XRAY-1172858",
+          "component": "fastmcp",
+          "severity": "Medium",
+          "cvss": 4.8,
+          "cvss_version": "3.1",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+          "cwe": [
+            "CWE-362",
+            "CWE-367"
+          ],
+          "installed_version": "3.4.11",
+          "infected_range": "2.13.0 ≤ Version < 4.2.4",
+          "fix_version": "4.2.4",
+          "source_component_id": "pypi://fastmcp:3.4.11",
+          "source_id": "pypi://fastmcp",
+          "component_physical_path": "sha256__61ad48562f14556238f351d592c9fd62b3c076a73683e2301e84eb80af3a63a0.tar.gz/app/.venv/lib/python3.14/site-packages/fastmcp-3.4.11.dist-info/fastmcp:3.4.11",
+          "applicability": "Not Covered",
+          "summary": "OAuthProxy redeems one authorization code more than once under concurrency"
+        }
+      ]
     }
   ],
   "component_treatments": {
@@ -19661,7 +19836,7 @@
       ],
       "reported_fix_version": null,
       "reported_installed_version": "4.14.2",
-      "last_reviewed": "2026-12-14",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://github.com/agronholm/anyio/commit/71f5af9dbdc5b4e44a3b665270ff036197187b6a",
       "official_fixed_version": null,
       "patch_sha256": "bc9b81020782d9580813a13deba651e098af8e39b5089631f9f9e657b03df8b5",
@@ -19736,15 +19911,69 @@
             "anyio"
           ],
           "evidence": [
-            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md",
+            "images/sooperset-mcp-atlassian/verify-xray.py",
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "still-reported",
+          "scan_tag": "0.24.10-v3",
+          "scan_digest": "sha256:a869e772f10a3a6ca4762499e5045a4656a6e2319a4d01b266e77d426ecfa312",
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261221",
+          "scan_result": "still-reported",
+          "remediation_tag": "0.24.10-v3",
+          "remaining": "Backport verified inside the exact v3 digest. Version match only; needs scanner review or waiver until an upgrade is possible.",
+          "prior_treatment": {
+            "treatment": "source-patch",
+            "fixed_version": "4.16.0 with backport",
+            "packages": [
+              "anyio"
+            ],
+            "evidence": [
+              "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+            ],
+            "scan_status": "pending",
+            "scan_tag": "0.24.10-v2",
+            "scan_digest": null,
+            "latest_report_id": "sooperset-mcp-atlassian-xray-20261214-v2",
+            "scan_result": "reported",
+            "remediation_tag": "0.24.10-v2",
+            "remaining": "Version matched on v2. Verify v3 digest and backport evidence."
+          }
+        },
+        "gnosis-mcp-wolfi": {
+          "treatment": "source-patch",
+          "fixed_version": "4.14.2 with backport",
+          "packages": [
+            "anyio"
+          ],
+          "evidence": [
+            "images/gnosis-mcp/Dockerfile.wolfi",
+            "images/gnosis-mcp/requirements.lock",
+            "images/gnosis-mcp/patches/anyio/0001-execute-pathlike-without-shell.patch",
+            "images/gnosis-mcp/verify-anyio.py",
+            "docs/security/XRAY-20261221.md"
           ],
           "scan_status": "pending",
-          "scan_tag": "0.24.10-v2",
-          "scan_digest": null,
-          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214-v2",
+          "scan_tag": "0.17.5-wolfi-v6",
+          "scan_digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+          "latest_report_id": "gnosis-mcp-wolfi-xray-20261221",
           "scan_result": "reported",
-          "remediation_tag": "0.24.10-v2",
-          "remaining": "Version matched on v2. Verify v3 digest and backport evidence."
+          "remediation_tag": null,
+          "remaining": "Publish the next revision and rescan its exact digest. Expect a version match until AnyIO releases the fix."
+        },
+        "litellm": {
+          "treatment": "not-reachable",
+          "packages": [
+            "anyio"
+          ],
+          "evidence": [
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": null,
+          "scan_digest": null,
+          "remediation_tag": null,
+          "remaining": "Published 1.113.4-v1 (sha256:55b74cd074f958a2945ab325664e436e6b4f9e128a4ec3891ca50a8998ec89e5) contains unpatched anyio 4.16.0. Both installed AnyIO process call sites pass a list, so the single-PathLike path is not reached. Recheck on version updates."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray. Replace the backport when a stable AnyIO release contains the commit. A version-based scan may continue to flag the source-patched package."
@@ -20021,7 +20250,7 @@
       ],
       "reported_fix_version": "4.3.0",
       "reported_installed_version": "4.2.4",
-      "last_reviewed": "2026-11-23",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://pypi.org/project/filelock/4.3.0/",
       "official_fixed_version": "4.3.0",
       "patch_sha256": null,
@@ -20065,6 +20294,25 @@
             "remediation_tag": "0.45.0-wolfi-v2",
             "remaining": "Rescan the exact published digest in Artifactory Xray."
           }
+        },
+        "gnosis-mcp-wolfi": {
+          "treatment": "dependency-pin",
+          "fixed_version": "4.3.3",
+          "packages": [
+            "filelock"
+          ],
+          "evidence": [
+            "images/gnosis-mcp/Dockerfile.wolfi",
+            "images/gnosis-mcp/requirements.lock",
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": "0.17.5-wolfi-v6",
+          "scan_digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+          "latest_report_id": "gnosis-mcp-wolfi-xray-20261221",
+          "scan_result": "reported",
+          "remediation_tag": null,
+          "remaining": "Publish the next revision and rescan its exact digest."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray."
@@ -20143,7 +20391,7 @@
       ],
       "reported_fix_version": "4.3.0",
       "reported_installed_version": "4.2.4",
-      "last_reviewed": "2026-11-23",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://pypi.org/project/filelock/4.3.0/",
       "official_fixed_version": "4.3.0",
       "patch_sha256": null,
@@ -20187,6 +20435,25 @@
             "remediation_tag": "0.45.0-wolfi-v2",
             "remaining": "Rescan the exact published digest in Artifactory Xray."
           }
+        },
+        "gnosis-mcp-wolfi": {
+          "treatment": "dependency-pin",
+          "fixed_version": "4.3.3",
+          "packages": [
+            "filelock"
+          ],
+          "evidence": [
+            "images/gnosis-mcp/Dockerfile.wolfi",
+            "images/gnosis-mcp/requirements.lock",
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": "0.17.5-wolfi-v6",
+          "scan_digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+          "latest_report_id": "gnosis-mcp-wolfi-xray-20261221",
+          "scan_result": "reported",
+          "remediation_tag": null,
+          "remaining": "Publish the next revision and rescan its exact digest."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray."
@@ -20204,7 +20471,7 @@
       ],
       "reported_fix_version": "4.3.0",
       "reported_installed_version": "4.2.4",
-      "last_reviewed": "2026-11-23",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://pypi.org/project/filelock/4.3.0/",
       "official_fixed_version": "4.3.0",
       "patch_sha256": null,
@@ -20248,6 +20515,25 @@
             "remediation_tag": "0.45.0-wolfi-v2",
             "remaining": "Rescan the exact published digest in Artifactory Xray."
           }
+        },
+        "gnosis-mcp-wolfi": {
+          "treatment": "dependency-pin",
+          "fixed_version": "4.3.3",
+          "packages": [
+            "filelock"
+          ],
+          "evidence": [
+            "images/gnosis-mcp/Dockerfile.wolfi",
+            "images/gnosis-mcp/requirements.lock",
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": "0.17.5-wolfi-v6",
+          "scan_digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+          "latest_report_id": "gnosis-mcp-wolfi-xray-20261221",
+          "scan_result": "reported",
+          "remediation_tag": null,
+          "remaining": "Publish the next revision and rescan its exact digest."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray."
@@ -20265,7 +20551,7 @@
       ],
       "reported_fix_version": "4.2.12",
       "reported_installed_version": "4.2.4",
-      "last_reviewed": "2026-11-23",
+      "last_reviewed": "2026-12-21",
       "tracker_url": "https://pypi.org/project/filelock/4.3.0/",
       "official_fixed_version": "4.2.12",
       "patch_sha256": null,
@@ -20309,6 +20595,25 @@
             "remediation_tag": "0.45.0-wolfi-v2",
             "remaining": "Rescan the exact published digest in Artifactory Xray."
           }
+        },
+        "gnosis-mcp-wolfi": {
+          "treatment": "dependency-pin",
+          "fixed_version": "4.3.3",
+          "packages": [
+            "filelock"
+          ],
+          "evidence": [
+            "images/gnosis-mcp/Dockerfile.wolfi",
+            "images/gnosis-mcp/requirements.lock",
+            "docs/security/XRAY-20261221.md"
+          ],
+          "scan_status": "pending",
+          "scan_tag": "0.17.5-wolfi-v6",
+          "scan_digest": "sha256:c11314b13f83fb55c7c52034e6f45b60569190103bea7b965b4d1af25841b912",
+          "latest_report_id": "gnosis-mcp-wolfi-xray-20261221",
+          "scan_result": "reported",
+          "remediation_tag": null,
+          "remaining": "Publish the next revision and rescan its exact digest."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray."
@@ -21054,19 +21359,38 @@
             "fastmcp"
           ],
           "evidence": [
-            "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+            "images/sooperset-mcp-atlassian/SECURITY-20261214.md",
+            "images/sooperset-mcp-atlassian/verify-xray.py",
+            "docs/security/XRAY-20261221.md"
           ],
-          "scan_status": "pending",
-          "scan_tag": "0.24.10-v2",
-          "scan_digest": null,
-          "latest_report_id": "sooperset-mcp-atlassian-xray-20261214-v2",
-          "scan_result": "reported",
-          "remediation_tag": "0.24.10-v2",
-          "remaining": "Version matched on v2. Verify v3 digest and backport evidence."
+          "scan_status": "still-reported",
+          "scan_tag": "0.24.10-v3",
+          "scan_digest": "sha256:a869e772f10a3a6ca4762499e5045a4656a6e2319a4d01b266e77d426ecfa312",
+          "latest_report_id": "sooperset-mcp-atlassian-xray-20261221",
+          "scan_result": "still-reported",
+          "remediation_tag": "0.24.10-v3",
+          "remaining": "Backport verified inside the exact v3 digest. Version match only; needs scanner review or waiver until an upgrade is possible.",
+          "prior_treatment": {
+            "treatment": "source-patch",
+            "fixed_version": "3.4.11 with backport",
+            "packages": [
+              "fastmcp"
+            ],
+            "evidence": [
+              "images/sooperset-mcp-atlassian/SECURITY-20261214.md"
+            ],
+            "scan_status": "pending",
+            "scan_tag": "0.24.10-v2",
+            "scan_digest": null,
+            "latest_report_id": "sooperset-mcp-atlassian-xray-20261214-v2",
+            "scan_result": "reported",
+            "remediation_tag": "0.24.10-v2",
+            "remaining": "Version matched on v2. Verify v3 digest and backport evidence."
+          }
         }
       },
       "remaining": "Verify exact published digest in Xray.",
-      "last_reviewed": "2026-12-14"
+      "last_reviewed": "2026-12-21"
     },
     {
       "cve": "XRAY-1172239",

@@ -10,8 +10,10 @@ gnosis-mcp[embeddings]==0.17.5
 # Xray fixes: certifi 2026.7.22 -> 2026.10.19 (XRAY-1139995);
 # filelock 3.32.2 -> 4.2.1 (CVE-2026-112907..112940); CVE-2026-112936 needs 4.0.9;
 # setuptools 84.0.0 -> 84.1.0 (XRAY-1139535).
+# filelock 4.2.4 -> 4.3.3: XRAY-1173174, XRAY-1173186, XRAY-1173185 (fix 4.3.0),
+# XRAY-1167863 (fix 4.2.12). Same version as sooperset-mcp-atlassian.
 certifi>=2026.10.19
-filelock>=4.2.1
+filelock>=4.3.3
 setuptools>=84.1.0
 msgpack>=1.2.3
 # PyJWT 2.13.0 -> 2.14.0 for these Xray advisories:
@@ -36,3 +38,7 @@ pydantic>=2.14.2,<3
 # CVE-2026-85670 (Xray, CWE-787): tokenizers 0.23.1 -> 0.23.3. Same pin cleared the
 # scan of headroom-mcp 0.42.0-wolfi-v2. The Debian line uses a source patch instead.
 tokenizers>=0.23.3
+# XRAY-1170984 (CWE-78): no fixed AnyIO release yet. Dockerfile.wolfi patches exactly
+# this version, so bump the pin and patches/anyio together. 4.16.0 is also unfixed
+# and makes mcp 1.30.0 log a ClosedResourceError traceback on every session close.
+anyio==4.14.2
