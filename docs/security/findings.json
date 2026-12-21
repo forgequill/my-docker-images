@@ -19962,7 +19962,7 @@
           "remaining": "Publish the next revision and rescan its exact digest. Expect a version match until AnyIO releases the fix."
         },
         "litellm": {
-          "treatment": "none",
+          "treatment": "not-reachable",
           "packages": [
             "anyio"
           ],
@@ -19973,7 +19973,7 @@
           "scan_tag": null,
           "scan_digest": null,
           "remediation_tag": null,
-          "remaining": "Published 1.113.4-v1 (sha256:55b74cd074f958a2945ab325664e436e6b4f9e128a4ec3891ca50a8998ec89e5) contains unpatched anyio 4.16.0. Not analyzed for reachability; no change made."
+          "remaining": "Published 1.113.4-v1 (sha256:55b74cd074f958a2945ab325664e436e6b4f9e128a4ec3891ca50a8998ec89e5) contains unpatched anyio 4.16.0. Both installed AnyIO process call sites pass a list, so the single-PathLike path is not reached. Recheck on version updates."
         }
       },
       "remaining": "Rescan the exact published digest in Artifactory Xray. Replace the backport when a stable AnyIO release contains the commit. A version-based scan may continue to flag the source-patched package."
