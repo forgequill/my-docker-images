@@ -5,7 +5,16 @@ The canonical destinations are `ghcr.io/forgequill/<image>:<tag>` and
 artifacts stay in place; there is no historical tag copy, overwrite, deletion,
 or change to existing Worklab deployments.
 
-## Cutover (do not activate until Robert approves)
+## Cutover status — routine publishing approved 2026-12-21
+
+Robert explicitly approved leaving `FORGEQUILL_PUBLISH_ENABLED=true` on
+2026-12-21, after the namespace migration validation. Keep this variable true
+for routine publishing; do not toggle it off after individual releases. The gate
+remains available for an explicitly requested pause or incident rollback. This
+approval does not authorize deployment changes, legacy artifact retirement, or
+unrelated namespace changes.
+
+### Historical cutover procedure
 
 - The Docker Hub individual account is `forgequill`. Its repository Read & Write
   PAT is staged in Actions secret `DOCKERHUB_FORGEQUILL_TOKEN`. Keep legacy
@@ -50,7 +59,7 @@ on 2026-12-20 did: both registries published and pulled `bifrost-mcp:2.9.2-wolfi
 by the identical digest `sha256:af02a42094eee6551ac2f0169e9757df8d764132a76fb68b50ed84e281263dfa`.
 The linux/amd64 and Git checks passed. Trivy reported 8 HIGH and 0 CRITICAL
 findings under advisory policy; this was publishing validation, not deployment clearance.
-Leave the gate false after the pilot until Robert approves routine publishing.
+The pilot was followed by the authorized copy-only [run 50876985817](https://github.com/forgequill/my-docker-images/actions/runs/50876985817) on 2026-12-21. Existing Gnosis `0.17.5-wolfi-v5` and Headroom `0.46.0-wolfi-v2` were copied without rebuilding; anonymous Docker Hub manifest GETs matched GHCR SHA-256 digests for both and the existing Bifrost `2.9.2-wolfi-v2`. Routine publication was then approved and the gate was verified true.
 
 ## Rollback
 
