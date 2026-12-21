@@ -1,11 +1,11 @@
 name: ai-cli-runner
 # Two independent upstreams, so the version string carries both. The published
 # tag is <upstream_version>-v<revision>, e.g. claude2.1.346-cline3.0.76-v1.
-upstream_version: claude2.1.346-cline3.0.76
+upstream_version: claude2.1.353-cline3.0.77
 revision: 1
 build_args:
-  CLAUDE_CODE_VERSION: 2.1.346
-  CLINE_VERSION: 3.0.76
+  CLAUDE_CODE_VERSION: 2.1.353
+  CLINE_VERSION: 3.0.77
 publish:
   ghcr: true
   dockerhub: true
