@@ -1,5 +1,5 @@
 // patch-vector-state-ready.mjs: wait for the state worker before loading the vector checkpoint.
-// AgentMemory 0.9.38 starts the agentmemory worker once the state worker process is up, not once
+// AgentMemory 0.9.39 starts the agentmemory worker once the state worker process is up, not once
 // state::get is registered. The first vector-metadata read can lose that race by ~100 ms, which
 // reports the checkpoint as unavailable and pauses vector recovery and saves until restart.
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const root = process.env.AGENTMEMORY_ROOT || '/opt/agentmemory';
 const pkg = join(root, 'node_modules/@agentmemory/agentmemory');
-assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.38', 'revalidate vector state-ready patch on upstream upgrades');
+assert.equal(JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8' )).version, '0.9.39', 'revalidate vector state-ready patch on upstream upgrades');
 const dist = join(pkg, 'dist');
 const before = 'meta = await this.kv.get(KV.bm25Index, VECTOR_META_KEY);';
 // ponytail: retries only this one boot read, 60 x 500 ms. Upgrade path: upstream retry in
@@ -30,11 +30,13 @@ let patched = 0;
 for (const name of readdirSync(dist).filter((f) => f.endsWith('.mjs'))) {
   const file = join(dist, name);
   const source = readFileSync(file, 'utf8');
-  const count = source.split(before).length - 1;
+  // Scope the carry to the boot read; 0.9.39 also declares `const meta` in hasVectorHistory().
+  const target = '\n\t\t\t' + before;
+  const count = source.split(target).length - 1;
   if (count === 0) continue;
   assert.ok(!source.includes(after), `already patched: ${name}`);
   assert.equal(count, 1, `vector metadata read changed: ${name}`);
-  writeFileSync(file, source.replace(before, () => after));
+  writeFileSync(file, source.replace(target, () => '\n\t\t\t' + after));
   assert.ok(readFileSync(file, 'utf8').includes(after), `patch did not apply: ${name}`);
   patched++;
 }
