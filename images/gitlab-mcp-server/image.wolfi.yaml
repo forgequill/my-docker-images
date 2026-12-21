@@ -1,8 +1,8 @@
 name: gitlab-mcp-server
-upstream_version: 3.9.0
+upstream_version: 3.10.1
 revision: 1
 build_args:
-  GITLAB_MCP_COMMIT: d5205a0e8b70f256ebbfc72f352795c1833f3f9a
+  GITLAB_MCP_COMMIT: 6c1928dce010757ab7c309bc6608fd0519ce8b61
 publish:
   ghcr: true
   dockerhub: true
