@@ -23,6 +23,8 @@
 
 Include any newly added image named above even if its path changes. Report missing images as unverified rather than silently dropping them.
 
+**Retired image:** `pywine` was a temporary test and is excluded from all future upstream/version audits, builds, and publication. Historical security evidence is retained only for provenance. Do not recreate its image definition or workflow unless explicitly requested by the maintainer.
+
 ## Weekly report contract
 
 For each component, provide: image/component, current pinned version, latest applicable **stable** upstream version, release date, upstream release URL, status (**current / update available / blocked / unverified**), notable security fixes, breaking changes, local-patch or dependency implications, and recommendation (**update / hold / no change / investigate**). Do not invent version comparisons when the source is unavailable. Separate release availability from build safety and from Xray scan clearance.
