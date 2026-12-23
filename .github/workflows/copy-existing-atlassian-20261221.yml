@@ -35,7 +35,7 @@ jobs:
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
           test "$GATE" = true
           test "$APPROVAL" = COPY-ATLASSIAN-20261221
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install registry copy utility
         run: |
           sudo apt-get update
