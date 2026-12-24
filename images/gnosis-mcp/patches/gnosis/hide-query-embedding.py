@@ -1,9 +1,9 @@
 """Hide search_docs' query_embedding parameter from the MCP tool schema.
 
-gnosis-mcp 0.17.5 exposes `query_embedding: list[float] | None` on the
+gnosis-mcp 0.17.6 exposes `query_embedding: list[float] | None` on the
 search_docs tool. LLM clients (Cline) read it as "supply an embedding vector"
-and stall, emit number soup or fail the call. The server embeds the query
-itself (GNOSIS_MCP_EMBED_PROVIDER=local), so no client should send one.
+and stall, emit number soup or fail the call. The server embeds the query itself using the configured provider,
+so no client should send one.
 The parameter becomes a local that stays None; the search code path is unchanged.
 
 Usage: hide-query-embedding.py [path/to/gnosis_mcp/server.py]

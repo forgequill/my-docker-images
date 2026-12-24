@@ -1,6 +1,6 @@
 name: gnosis-mcp
-upstream_version: 0.17.5
-revision: 7
+upstream_version: 0.17.6
+revision: 1
 build_args:
   EMBED_MODEL: "MongoDB/mdbr-leaf-ir"
   EXTRAS: "embeddings"

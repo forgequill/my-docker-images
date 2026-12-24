@@ -199,9 +199,9 @@ fsspec==2026.7.0 \
     --hash=sha256:b57ddbafedfaef7018c1ecab32aa200a9d7ca26b77965f64e48b70061249d279 \
     --hash=sha256:c803c40f4cf860b49dea58ee3e1c33cb9c790520e233537e1340049f89b82a88
     # via huggingface-hub
-gnosis-mcp==0.17.5 \
-    --hash=sha256:4df083589f2c490d75c7c9f936bc96a379e3ce5c0fad2c2341a742dee622d19c \
-    --hash=sha256:926351baf4035c1a99f6b0aa22663e9f25bb19f29a1b9e7388bd40f8310088e7
+gnosis-mcp==0.17.6 \
+    --hash=sha256:6e990670cdbec0db220cb600a0309e7aa9688bc4587a46002af12d1597c80a37 \
+    --hash=sha256:f7457191b76347836ab67a9df2a5be1048e2fe43aa3ecb907a963e0c8edd024b
     # via -r images/gnosis-mcp/requirements.in
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \

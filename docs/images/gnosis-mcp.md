@@ -85,6 +85,19 @@ The workflow summary supplies the exact image reference to import into Artifacto
 A new upstream GitHub release requires updating image.yaml and requirements.in,
 regenerating requirements.lock, and validating compatibility before publication.
 
+## Upgrade to 0.17.6 (Wolfi)
+
+Upstream: https://github.com/nicholasglazer/gnosis-mcp/releases/tag/v0.17.6.
+The dependency declarations are unchanged; uv regenerated the hash lock with
+only Gnosis itself updated. The query-embedding schema carry still applies and
+was verified against tagged server.py. Keep the local embedding provider and
+existing model/cache, and preserve /data. Back up the database before upgrade;
+force re-ingest of approved documentation may be needed to rebuild corrected
+relative links. Default searches now exclude git-history/ (explicit category
+or search_git_history still works). Remote embedding providers now receive
+search query text; do not enable them in restricted deployments without approval.
+The retired Debian manifest is historical and is not a build target.
+
 ## Wolfi pilot line
 
 `Dockerfile.wolfi` + `image.wolfi.yaml` build `gnosis-mcp:<version>-wolfi-v<revision>`
