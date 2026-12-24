@@ -1,5 +1,5 @@
 name: agentmemory-mcp
-upstream_version: 0.9.39
+upstream_version: 0.9.40
 revision: 1
 build_args:
   III_VERSION: "0.25.1"
