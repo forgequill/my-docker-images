@@ -2,7 +2,7 @@
 # generates `archive/<sha>.tar.gz` on demand and does not guarantee the gzip
 # bytes are stable, so a --require-hashes install against one breaks without
 # warning when the archive is re-compressed. PyPI artifacts are immutable.
-gnosis-mcp[embeddings]==0.17.5
+gnosis-mcp[embeddings]==0.17.6
 # Security fixes for transitive dependencies:
 # CVE-2026-23949: setuptools 70.3.0 → 80.10.0
 # CVE-2025-47273: setuptools 70.3.0 → 78.1.1+
