@@ -6,8 +6,8 @@ const bundles = (await readdir(dist)).filter((file) => file.endsWith(".mjs"));
 let guardedBundles = 0;
 for (const file of bundles) {
   const contents = await readFile(new URL(file, dist), "utf8");
-  assert.ok(!contents.includes('if (compressed.length > 0) fireVoid("mem::graph-extract", { observations: compressed });'), `unguarded graph extraction in ${file}`);
-  if (contents.includes('if (isGraphExtractionEnabled() && compressed.length > 0) fireVoid("mem::graph-extract", { observations: compressed });')) guardedBundles++;
+  assert.ok(!contents.includes('\n\t\tfireVoid("mem::graph-extract", { sessionId: data.sessionId });'), `unguarded graph extraction in ${file}`);
+  if (contents.includes('if (isGraphExtractionEnabled()) fireVoid("mem::graph-extract", { sessionId: data.sessionId });')) guardedBundles++;
 }
 assert.equal(guardedBundles, 2, "both session-stop bundles must gate graph extraction");
 console.log("AgentMemory graph extraction bundle gate OK (2 bundles)");
