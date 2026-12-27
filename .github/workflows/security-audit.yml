@@ -75,6 +75,22 @@ jobs:
               print("::error::Sensitive-detail scan unavailable: configure the SENSITIVE_TERMS Actions secret.")
               sys.exit(2)
           try:
+              tracked = subprocess.run(
+                  ["git", "ls-files", "-z"], stdout=subprocess.PIPE,
+                  stderr=subprocess.PIPE, check=False,
+              )
+          except OSError:
+              print("::error::Sensitive-detail scanner could not list tracked files.")
+              sys.exit(2)
+          if tracked.returncode != 0:
+              print("::error::Sensitive-detail scanner could not list tracked files.")
+              sys.exit(2)
+          needles = [s.casefold() for s in terms]
+          path_count = sum(
+              any(term in path.decode("utf-8", errors="replace").casefold() for term in needles)
+              for path in tracked.stdout.split(b"\0") if path
+          )
+          try:
               result = subprocess.run(
                   ["git", "grep", "--cached", "-I", "-i", "-F", "-l", "-z", "-f", "-"],
                   input=("\n".join(terms) + "\n").encode(),
@@ -83,13 +99,13 @@ jobs:
           except OSError:
               print("::error::Sensitive-detail scanner could not start.")
               sys.exit(2)
-          if result.returncode == 0:
-              count = len([p for p in result.stdout.split(b"\0") if p])
-              print(f"::error::Sensitive-detail scan found matches in {count} tracked file(s). Review privately; matches and paths are not published.")
+          if result.returncode not in (0, 1):
+              print("::error::Sensitive-detail scanner failed.")
+              sys.exit(2)
+          content_count = len([p for p in result.stdout.split(b"\0") if p])
+          if content_count or path_count:
+              print(f"::error::Sensitive-detail scan found {content_count} content match(es) and {path_count} path match(es). Review privately; matches and paths are not published.")
               sys.exit(1)
-          if result.returncode == 1:
-              print("Sensitive-detail scan passed.")
-              sys.exit(0)
-          print("::error::Sensitive-detail scanner failed.")
-          sys.exit(2)
+          print("Sensitive-detail scan passed.")
+          sys.exit(0)
           PY
