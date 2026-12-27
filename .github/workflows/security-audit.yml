@@ -41,7 +41,7 @@ jobs:
             -e GIT_CONFIG_VALUE_0=/repo \
             -v "$GITHUB_WORKSPACE:/repo:ro" \
             ghcr.io/gitleaks/gitleaks:v8.28.0 \
-            git --redact=100 --no-color --no-banner --verbose "${args[@]}" /repo \
+            git --gitleaks-ignore-path /repo/.gitleaksignore --redact=100 --no-color --no-banner --verbose "${args[@]}" /repo \
             > "$RUNNER_TEMP/credential-scan.log" 2>&1
           result=$?
           set -e
