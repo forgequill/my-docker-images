@@ -53,6 +53,7 @@ jobs:
           exit "$result"
 
   sensitive-details:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     name: Scan configured sensitive terms
     runs-on: ubuntu-latest
     steps:
@@ -71,8 +72,8 @@ jobs:
 
           terms = [s.strip() for s in os.environ.get("SENSITIVE_TERMS", "").splitlines() if s.strip()]
           if not terms:
-              print("::warning::Sensitive-detail scan skipped: configure the SENSITIVE_TERMS Actions secret. Fork pull requests cannot access repository secrets.")
-              sys.exit(0)
+              print("::error::Sensitive-detail scan unavailable: configure the SENSITIVE_TERMS Actions secret.")
+              sys.exit(2)
           try:
               result = subprocess.run(
                   ["git", "grep", "--cached", "-I", "-i", "-F", "-l", "-z", "-f", "-"],
