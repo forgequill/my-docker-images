@@ -1,0 +1,10 @@
+# Verified SHA-256 checksum assignments in historical commits; not credentials.
+3b6502a29ac93eb2525eee77a204d6f4222d56f9:images/gnosis-mcp/Dockerfile:generic-api-key:154
+42a9e0f29220b5627b2730c48ebaca00f4f503e1:images/headroom-model-hf/prepare.py:generic-api-key:29
+8b038f77b4e573b45f0930361789df0bb1762c9b:images/headroom-model-hf/Dockerfile:generic-api-key:12
+8b9436cabfc10b870a1df3c4f6362a604098cd7e:images/headroom-model-hf/verify.py:generic-api-key:27
+b119dbd6d50968a1b88720b541cfe2b8c23976cb:images/headroom-mcp/Dockerfile:generic-api-key:15
+b119dbd6d50968a1b88720b541cfe2b8c23976cb:images/headroom-mcp/image.yaml:generic-api-key:12
+c6aee389a8266f9b1bfa45892a515e5ff2b2ef30:images/headroom-model-hf/Dockerfile:generic-api-key:12
+c6aee389a8266f9b1bfa45892a515e5ff2b2ef30:images/headroom-model-hf/prepare.py:generic-api-key:29
+c6aee389a8266f9b1bfa45892a515e5ff2b2ef30:images/headroom-model-hf/verify.py:generic-api-key:27
