@@ -40,7 +40,7 @@ the MCP request-body regression check.
 The upgrade adds a reversible `description` column to `config_mcp_clients`.
 MCP clients can use it to describe their servers in the Code Mode catalogue.
 The release fixes forwarding of allowed MCP extra headers and preserves
-`required_headers` when omitted from a config update. If Worklab uses a
+`required_headers` when omitted from a config update. If your environment uses a
 Bedrock VPC endpoint with private DNS, verify the existing
 `network_config.allow_private_network` setting. The release adds a warning
 for blocked private endpoints.
@@ -51,7 +51,7 @@ Upstream: [Bifrost HTTP v2.9.1 release](https://github.com/maximhq/bifrost/relea
 
 The Wolfi image pins upstream `transports/v2.9.0` and retains the Go dependency fixes and MCP request-body regression check from 2.8.0.
 
-Virtual keys now default to inference and related continuation routes for built-in provider passthrough. If clients use passthrough management endpoints, review the provider's route policy before upgrading. For cookie-authenticated dashboard or per-user MCP OAuth flows behind a reverse proxy, preserve the original Host or configure the exact dashboard origin. Back up persistent data before applying the database migrations. In Worklab, verify Cline streaming and tool calls through Headroom, Atlassian MCP discovery, and the local GovCloud pricing catalog after restart.
+Virtual keys now default to inference and related continuation routes for built-in provider passthrough. If clients use passthrough management endpoints, review the provider's route policy before upgrading. For cookie-authenticated dashboard or per-user MCP OAuth flows behind a reverse proxy, preserve the original Host or configure the exact dashboard origin. Back up persistent data before applying the database migrations. After deployment, verify connectivity, authentication, and the local configuration.
 
 Upstream: [Bifrost HTTP v2.9.0 release](https://github.com/maximhq/bifrost/releases/tag/transports/v2.9.0).
 
