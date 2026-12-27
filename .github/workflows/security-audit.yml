@@ -1,0 +1,111 @@
+name: Security audit
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  credentials:
+    name: Scan for credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$PR_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Missing or invalid pull request base commit."
+              exit 2
+            fi
+            args+=("--log-opts=$PR_BASE_SHA..HEAD")
+          fi
+          set +e
+          docker run --rm \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.28.0 \
+            git --redact=100 --no-color --no-banner --verbose "${args[@]}" /repo \
+            > "$RUNNER_TEMP/credential-scan.log" 2>&1
+          result=$?
+          set -e
+          if [[ $result -eq 0 ]]; then
+            echo "Credential scan passed."
+          else
+            echo "::error::Credential scan reported findings or failed. Review privately with a local scan; raw findings are not published."
+          fi
+          exit "$result"
+
+  sensitive-details:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    name: Scan configured sensitive terms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Scan tracked files without printing matches
+        env:
+          SENSITIVE_TERMS: ${{ secrets.SENSITIVE_TERMS }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import sys
+
+          terms = [s.strip() for s in os.environ.get("SENSITIVE_TERMS", "").splitlines() if s.strip()]
+          if not terms:
+              print("::error::Sensitive-detail scan unavailable: configure the SENSITIVE_TERMS Actions secret.")
+              sys.exit(2)
+          try:
+              tracked = subprocess.run(
+                  ["git", "ls-files", "-z"], stdout=subprocess.PIPE,
+                  stderr=subprocess.PIPE, check=False,
+              )
+          except OSError:
+              print("::error::Sensitive-detail scanner could not list tracked files.")
+              sys.exit(2)
+          if tracked.returncode != 0:
+              print("::error::Sensitive-detail scanner could not list tracked files.")
+              sys.exit(2)
+          needles = [s.casefold() for s in terms]
+          path_count = sum(
+              any(term in path.decode("utf-8", errors="replace").casefold() for term in needles)
+              for path in tracked.stdout.split(b"\0") if path
+          )
+          try:
+              result = subprocess.run(
+                  ["git", "grep", "--cached", "-I", "-i", "-F", "-l", "-z", "-f", "-"],
+                  input=("\n".join(terms) + "\n").encode(),
+                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+              )
+          except OSError:
+              print("::error::Sensitive-detail scanner could not start.")
+              sys.exit(2)
+          if result.returncode not in (0, 1):
+              print("::error::Sensitive-detail scanner failed.")
+              sys.exit(2)
+          content_count = len([p for p in result.stdout.split(b"\0") if p])
+          if content_count or path_count:
+              print(f"::error::Sensitive-detail scan found {content_count} content match(es) and {path_count} path match(es). Review privately; matches and paths are not published.")
+              sys.exit(1)
+          print("Sensitive-detail scan passed.")
+          sys.exit(0)
+          PY
