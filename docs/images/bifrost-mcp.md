@@ -15,6 +15,41 @@ An unset URL returns HTTP 503. Run `python3 images/bifrost-mcp/marketplace-smoke
 on a Docker host with loopback port 18080 free to verify the catalog and ZIP
 using disposable data.
 
+## Upgrade to 2.10.0
+
+The Wolfi build pins upstream `transports/v2.10.0` at commit
+`285b7e10fb13180c93c8d07d4aeba777c302dcbb`. It keeps the self-hosted Monaco patch, Git-backed Skills
+marketplace checks, and the MCP request-body regression test. It also follows
+the new upstream Go module versions, retaining only the go-jose v4.1.9 security
+carry. The image now includes Bifrost's generated third-party license inventory
+at `/licenses/THIRD_PARTY_LICENSES.txt`, plus the upstream license and notices.
+
+Relevant changes for these environments:
+
+- Bedrock fixes preserve Claude redacted thinking and correct custom tool
+  handling on Bedrock GPT routes. These apply to requests routed through Bifrost;
+  a client connected directly to Bedrock does not pass through these fixes.
+- Bifrost can reload shared framework configuration and datasheet overrides
+  saved by another process without restarting. This may help deployments where
+  Bifrost processes share a config store.
+- The release adds a reversible `add_safeguard_threshold_columns` migration to
+  `config_client`. It is documented as safe for rolling deployment. Back up
+  `/app/data` and configured external stores before replacing a running
+  container, then verify the virtual keys, MCP access, and skill marketplace.
+- PostgreSQL 5.14 changes `sslmode=verify-ca` to check the hostname when no
+  root certificate is configured. If your certificate name differs from the
+  connection host, set `PGSSLROOTCERT` to the CA file or use the certificate's
+  hostname.
+- Custom tool input may arrive as several stream delta events; clients must
+  concatenate them. The Skills marketplace remains available; this release
+  does not list a marketplace-specific feature change.
+
+The upstream source also changes Claude reasoning item shape for
+`/v1/responses`. Clients reading Bifrost's Responses API should use
+`summary` and `encrypted_content` for each reasoning item. See the upstream
+[2.10.0 release notes](https://github.com/maximhq/bifrost/releases/tag/transports/v2.10.0)
+for the full list of API and SDK changes.
+
 ## Upgrade to 2.9.2
 
 The Wolfi image pins `transports/v2.9.2` at
