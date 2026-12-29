@@ -162,7 +162,7 @@ RUN set -eu; \
       /tmp/binary-build-info
 
 COPY --from=ui-builder /tmp/third-party-licenses-ui.txt /tmp/third-party-licenses-ui.txt
-RUN LICENSE_BUILD_TAGS=sqlite_static LICENSE_STATIC_LIBC=musl \
+RUN GOFLAGS=-mod=mod LICENSE_BUILD_TAGS=sqlite_static LICENSE_STATIC_LIBC=musl \
     sh ./third-party-licenses.sh ./bifrost-http /app/THIRD_PARTY_LICENSES.txt /tmp/third-party-licenses-ui.txt
 
 FROM ${WOLFI_IMAGE}
