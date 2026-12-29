@@ -116,6 +116,7 @@ RUN set -eu; \
     test "$(go list -m -f '{{.Replace.Path}} {{.Replace.Version}}' github.com/mark3labs/mcp-go)" \
       = "github.com/maximhq/mcp-go ${BIFROST_MCP_GO_REPLACE_VERSION}"; \
     go mod tidy; \
+    go mod download all; \
     go mod vendor; \
     cp /tmp/mcp-go-body-limit_test.go vendor/github.com/mark3labs/mcp-go/server/; \
     go test -mod=vendor ./vendor/github.com/mark3labs/mcp-go/server -run '^TestXrayBodyLimit$' -count=1 -v
@@ -161,7 +162,7 @@ RUN set -eu; \
       /tmp/binary-build-info
 
 COPY --from=ui-builder /tmp/third-party-licenses-ui.txt /tmp/third-party-licenses-ui.txt
-RUN LICENSE_BUILD_TAGS=sqlite_static LICENSE_STATIC_LIBC=musl \
+RUN GOFLAGS=-mod=mod LICENSE_BUILD_TAGS=sqlite_static LICENSE_STATIC_LIBC=musl \
     sh ./third-party-licenses.sh ./bifrost-http /app/THIRD_PARTY_LICENSES.txt /tmp/third-party-licenses-ui.txt
 
 FROM ${WOLFI_IMAGE}
