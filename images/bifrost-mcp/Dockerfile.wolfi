@@ -7,36 +7,26 @@
 # until its scan is reviewed.
 
 ARG WOLFI_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:65e1acb87a2bf356b92c5f70f3980f03b4bb51dfd483c834e01557525f15c1d9
-ARG BIFROST_VERSION=2.9.2
-ARG BIFROST_COMMIT=8dd4e5ce78e8571546a0020561ae66b141cc4ceb
+ARG BIFROST_VERSION=2.10.0
+ARG BIFROST_COMMIT=285b7e10fb13180c93c8d07d4aeba777c302dcbb
 
-# Bifrost v2.9.2 requires Go 1.27.4. Verify the compiler in the final binary;
+# Bifrost v2.10.0 requires Go 1.27.5. Verify the compiler in the final binary;
 # Xray reads that stamped compiler version as part of the image supply chain.
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
-# Upstream v2.9.2 already includes the Go 1.27.4 security release and the
-# fixes for x/net, brotli, compress, and OpenTelemetry. Keep exact build
-# assertions for those upstream versions and retain downstream pins only where
-# this release still resolves below verified Xray fixes:
-#   pgx/v5 v5.9.2           XRAY-1152420/1152418; fixed in v5.12.0
-#   Xray XRAY-1162538 flags v5.12.0; fixed in v5.13.0
-#   go-jose/v4 v4.1.6       XRAY-1152119/1152117/1152115/1152118/1152113;
-#                           fixed in v4.1.7, with follow-up fixes in v4.1.9
-# Upstream now supplies pion/dtls/v3 v3.1.16, above the previous fix floor.
-# Drop a downstream pin once upstream's own go.mod requires that version or newer.
-ARG GO_CRYPTO_VERSION=v0.59.0
-ARG GO_NET_VERSION=v0.63.0
+# These are expected versions from the pinned upstream go.mod, not downstream
+# overrides. Keep only the go-jose carry because upstream still resolves below
+# the project's verified follow-up fix floor.
+ARG GO_CRYPTO_VERSION=v0.61.0
+ARG GO_NET_VERSION=v0.65.0
 ARG GO_BROTLI_VERSION=v1.3.0
 ARG GO_COMPRESS_VERSION=v1.20.4
-ARG GO_OTEL_SDK_VERSION=v1.47.0
-# Upstream v2.9.2 still pins mcp-go v1.5.0 and replaces it with its own
-# commit, which includes the bounded request-body fix (mark3labs/mcp-go#1119).
-# Keep the regression check below against that exact upstream replacement.
-ARG GO_MCP_GO_VERSION=v1.5.0
-ARG BIFROST_MCP_GO_REPLACE_VERSION=v0.0.0-20261215100820-0ed7e16d8336
+ARG GO_OTEL_SDK_VERSION=v1.48.0
+ARG GO_MCP_GO_VERSION=v1.10.0
 ARG GO_JOSE_VERSION=v4.1.9
-ARG GO_PGX_VERSION=v5.13.0
+ARG GO_PGX_VERSION=v5.14.1
 ARG GO_DTLS_VERSION=v3.1.16
+ARG BIFROST_MCP_GO_REPLACE_VERSION=v0.0.0-20261227145542-f1c2d6327ed4
 
 FROM alpine:3.23.7@sha256:ff7f0c727dd796aa36787bfcd9a64bf35a6ce72a73451b3359fde849b6703d63 AS source
 ARG BIFROST_VERSION
@@ -63,9 +53,11 @@ RUN npm run build-enterprise \
     && mkdir -p /app/out/monaco-editor \
     && cp -a /app/node_modules/monaco-editor/min/vs /app/out/monaco-editor/vs \
     && test -s /app/out/monaco-editor/vs/loader.js
+# Inventory the production and bundled UI packages in the built dashboard.
+RUN node scripts/thirdPartyLicenses.mjs /tmp/third-party-licenses-ui.txt
 
-# Match upstream's verified Go 1.27.4 Alpine image digest.
-FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
+# Match upstream's verified Go 1.27.5 Alpine image digest.
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 ARG GO_VERSION
 WORKDIR /app
 # The digest is what actually selects the image, so confirm it still carries the
@@ -83,10 +75,9 @@ RUN go mod download
 COPY --from=source /src/transports/ ./
 COPY --from=ui-builder /app/out ./bifrost-http/ui
 
-# Raise the flagged modules to their fix versions, then prove the resolved
-# build list matches. Upstream is pinned to an exact commit and every pin below
-# is an exact version, so module resolution is reproducible: a mismatch means an
-# input moved and the new graph needs re-checking, not that the check is noisy.
+# Keep the pinned upstream module graph intact. The only downstream module
+# carry is go-jose/v4, held at the verified follow-up fix; assertions prove the
+# exact upstream and carried versions resolved into the final binary.
 ARG GO_CRYPTO_VERSION
 ARG GO_NET_VERSION
 ARG GO_BROTLI_VERSION
@@ -98,17 +89,7 @@ ARG GO_PGX_VERSION
 ARG GO_DTLS_VERSION
 ARG BIFROST_MCP_GO_REPLACE_VERSION
 RUN set -eu; \
-    GOFLAGS=-mod=mod go get \
-      "github.com/mark3labs/mcp-go@${GO_MCP_GO_VERSION}" \
-      "github.com/mark3labs/mcp-go/mcp@${GO_MCP_GO_VERSION}" \
-      "golang.org/x/crypto@${GO_CRYPTO_VERSION}" \
-      "golang.org/x/net@${GO_NET_VERSION}" \
-      "github.com/andybalholm/brotli@${GO_BROTLI_VERSION}" \
-      "github.com/klauspost/compress@${GO_COMPRESS_VERSION}" \
-      "go.opentelemetry.io/otel/sdk@${GO_OTEL_SDK_VERSION}" \
-      "github.com/jackc/pgx/v5@${GO_PGX_VERSION}" \
-      "github.com/go-jose/go-jose/v4@${GO_JOSE_VERSION}" \
-      ; \
+    GOFLAGS=-mod=mod go get "github.com/go-jose/go-jose/v4@${GO_JOSE_VERSION}"; \
     for pin in \
       "golang.org/x/crypto=${GO_CRYPTO_VERSION}" \
       "golang.org/x/net=${GO_NET_VERSION}" \
@@ -179,6 +160,10 @@ RUN set -eu; \
       '$1 == "=>" && $2 == "github.com/maximhq/mcp-go" { found = ($3 == expected) } END { exit !found }' \
       /tmp/binary-build-info
 
+COPY --from=ui-builder /tmp/third-party-licenses-ui.txt /tmp/third-party-licenses-ui.txt
+RUN LICENSE_BUILD_TAGS=sqlite_static LICENSE_STATIC_LIBC=musl \
+    sh ./third-party-licenses.sh ./bifrost-http /app/THIRD_PARTY_LICENSES.txt /tmp/third-party-licenses-ui.txt
+
 FROM ${WOLFI_IMAGE}
 ARG BIFROST_VERSION
 ARG BIFROST_COMMIT
@@ -217,6 +202,9 @@ RUN set -eu; \
 
 COPY --from=builder /app/main .
 COPY --from=source /src/transports/docker-entrypoint.sh .
+COPY --from=source /src/LICENSE /src/THIRD_PARTY_NOTICES.md /licenses/
+COPY --from=builder /app/THIRD_PARTY_LICENSES.txt /licenses/
+RUN test -s /licenses/THIRD_PARTY_LICENSES.txt
 COPY runtime-smoke.sh /app/runtime-smoke.sh
 
 ENV APP_DIR=/app/data \

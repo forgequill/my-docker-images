@@ -24,7 +24,8 @@ for attempt in $(seq 1 60); do
     sleep 1
 done
 test "$ready" = true
-wget -q -O - http://127.0.0.1:8080/api/version | grep -F '2.9.2'
+test -s /licenses/THIRD_PARTY_LICENSES.txt
+wget -q -O - http://127.0.0.1:8080/api/version | grep -F '2.10.0'
 if wget -S -O /dev/null http://127.0.0.1:8080/api/config 2> "$APP_DIR/unauthorized.log"; then
     echo "Management API accepted an unauthenticated request" >&2
     exit 1
