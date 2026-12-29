@@ -198,7 +198,7 @@ jobs:
       revision_only: ${{ steps.check.outputs.revision_only }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
 
@@ -248,7 +248,7 @@ jobs:
       dockerhub_image: ${{ steps.meta.outputs.dockerhub_image }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
 
