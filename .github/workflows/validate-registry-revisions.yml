@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Parse workflow YAML
         run: ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' .github/workflows/build-image.yml .github/workflows/validate-registry-revisions.yml
       - name: Unit tests (no network or credentials)
