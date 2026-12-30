@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
 # GitHub MCP Server on a stock Wolfi runtime, following the bifrost-mcp Wolfi
-# pattern. Upstream tag v2.4.1 is cloned and verified against its commit. The
+# pattern. Upstream tag v2.4.2 is cloned and verified against its commit. The
 # UI is built with the same Node/Go toolchain pins upstream uses. The runtime
 # stage has no package removals, so the scan shows what the Wolfi base ships.
 
 ARG WOLFI_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:65e1acb87a2bf356b92c5f70f3980f03b4bb51dfd483c834e01557525f15c1d9
-ARG GITHUB_MCP_VERSION=2.4.1
-ARG GITHUB_MCP_COMMIT=f93e28a5369e3519df8a5edbad0cb7e1df10a76b
+ARG GITHUB_MCP_VERSION=2.4.2
+ARG GITHUB_MCP_COMMIT=8cdb812846e0f60b09424dcf9f2ce4cc9c12d99f
 
 FROM alpine:3.23.5@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40 AS source
 ARG GITHUB_MCP_VERSION
@@ -18,7 +18,7 @@ RUN apk upgrade --no-cache \
        https://github.com/github/github-mcp-server.git /src \
     && test "$(git -C /src rev-parse HEAD)" = "$GITHUB_MCP_COMMIT"
 
-# Node image matches upstream v2.4.1. Go 1.27.5 fixes stdlib CVE-2026-97044/97048/97049/97050/97053.
+# Node image matches upstream v2.4.2. Go 1.27.5 fixes stdlib CVE-2026-97044/97048/97049/97050/97053.
 FROM node:26-alpine@sha256:e88a35be04478413b7c71c455cd9865de9b9360e1f43456be5951032d7ac1a66 AS ui-build
 WORKDIR /app
 COPY --from=source /src/ui/package*.json ./ui/
