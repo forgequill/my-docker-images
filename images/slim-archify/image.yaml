@@ -1,9 +1,9 @@
 name: slim-archify
-upstream_version: 3.3.5
+upstream_version: 3.5.0
 revision: 1
 build_args:
-  # Commit that annotated tag v3.3.5 points at (git ls-remote ... refs/tags/v3.3.5^{}).
-  ARCHIFY_COMMIT: 9045d28304f325409b5170198633bb653fc203b9
+  # Commit that annotated tag v3.5.0 points at.
+  ARCHIFY_COMMIT: e34325a0509413d9e69b4c7a51ad7d79e6f28ab8
   # Node major the payload must carry; the exact version is read from the
   # digest-pinned node image and recorded in /slim/manifest.json.
   NODE_MAJOR: "24"
