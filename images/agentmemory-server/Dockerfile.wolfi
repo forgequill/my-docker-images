@@ -166,7 +166,8 @@ COPY --chmod=0644 prune-onnx-installer.mjs /tmp/prune-onnx-installer.mjs
 # with installed reverse-dependency guards and a native import.
 RUN node /tmp/prune-onnx-installer.mjs && rm /tmp/prune-onnx-installer.mjs
 
-ENV AGENTMEMORY_III_VERSION=${III_VERSION} \
+ENV AGENTMEMORY_VERSION=${AGENTMEMORY_VERSION} \
+    AGENTMEMORY_III_VERSION=${III_VERSION} \
     AGENTMEMORY_WORKER_BIN_DIR=/opt/agentmemory/workers \
     EMBEDDING_PROVIDER=local \
     AGENTMEMORY_AUTO_COMPRESS=false \
