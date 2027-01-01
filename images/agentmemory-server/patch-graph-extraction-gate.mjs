@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const root = process.env.AGENTMEMORY_ROOT || '/opt/agentmemory';
 const dist = join(root, 'node_modules/@agentmemory/agentmemory/dist');
 const version = JSON.parse(readFileSync(join(dist, '../package.json'), 'utf8')).version;
-assert.equal(version, '0.9.40', 'revalidate graph gate patch on upstream upgrades (#1238)');
+assert.equal(version, '0.9.41', 'revalidate graph gate patch on upstream upgrades (#1238)');
 
 const before = '\n\t\tfireVoid("mem::graph-extract", { sessionId: data.sessionId });';
 const after = '\n\t\tif (isGraphExtractionEnabled()) fireVoid("mem::graph-extract", { sessionId: data.sessionId });';
@@ -20,7 +20,7 @@ const targets = readdirSync(dist)
   })
   .filter(({ source }) => source.includes(before));
 
-assert.equal(targets.length, 2, 'expected both 0.9.40 session-stop bundles to require patching');
+assert.equal(targets.length, 2, 'expected both 0.9.41 session-stop bundles to require patching');
 for (const { file, source } of targets) {
   assert.equal(source.split(before).length - 1, 1, `trigger changed: ${file}`);
   assert.match(source, /function isGraphExtractionEnabled\(|as isGraphExtractionEnabled/, `guard symbol missing: ${file}`);
