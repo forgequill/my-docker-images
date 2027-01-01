@@ -1,6 +1,8 @@
 services:
   agentmemory:
     image: ${ARTIFACTORY_REGISTRY:-docker.io/rcamarda390}/agentmemory-mcp:${AGENTMEMORY_IMAGE_TAG:?Set AGENTMEMORY_IMAGE_TAG to the exact published tag}
+    environment:
+      AGENTMEMORY_GRAPH_AUTO_EXTRACT: ${AGENTMEMORY_GRAPH_AUTO_EXTRACT:-false}
     volumes:
       - agentmemory-data:/data
     ports:

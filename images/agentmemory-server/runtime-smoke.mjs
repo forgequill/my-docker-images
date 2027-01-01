@@ -16,10 +16,14 @@ if (offline.status !== 0) {
 // 0.9.31 starts Worker Compose as a detached daemon, so the CLI exits 0 once
 // the engine is up. Only a non-zero exit is a startup failure. The entrypoint
 // then holds PID 1 open; unref so this child does not keep Node alive.
-function startServer(graphExtractionEnabled) {
+function startServer(autoExtractEnabled) {
   const child = spawn(entrypoint, [], {
     stdio: "inherit",
-    env: { ...process.env, GRAPH_EXTRACTION_ENABLED: graphExtractionEnabled },
+    env: {
+      ...process.env,
+      GRAPH_EXTRACTION_ENABLED: autoExtractEnabled,
+      AGENTMEMORY_GRAPH_AUTO_EXTRACT: autoExtractEnabled,
+    },
   });
   child.unref();
   return child;
@@ -167,7 +171,7 @@ async function checkGraphGateDisabled(secret) {
     assert.deepEqual([stats.totalNodes, stats.totalEdges], [0, 0], "disabled session stop must leave graph empty");
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  console.log("GRAPH_EXTRACTION_ENABLED=false: automatic extraction left 0 nodes and 0 edges");
+  console.log("AGENTMEMORY_GRAPH_AUTO_EXTRACT=false: automatic extraction left 0 nodes and 0 edges");
   const result = JSON.parse(await call("/agentmemory/graph/extract", secret, { observations: [observation] }));
   assert.equal(result.success, true, "explicit extraction must succeed with the gate disabled");
   assert.ok(result.nodesAdded > 0 && result.edgesAdded > 0, "explicit extraction must write nodes and edges");
@@ -183,7 +187,7 @@ async function checkGraphGateEnabled(secret) {
   while (Date.now() < deadline) {
     const stats = await graphStats(secret);
     if (stats.totalNodes > before.totalNodes && stats.totalEdges > before.totalEdges) {
-      console.log(`GRAPH_EXTRACTION_ENABLED=true: nodes ${before.totalNodes} -> ${stats.totalNodes}, edges ${before.totalEdges} -> ${stats.totalEdges}`);
+      console.log(`AGENTMEMORY_GRAPH_AUTO_EXTRACT=true: nodes ${before.totalNodes} -> ${stats.totalNodes}, edges ${before.totalEdges} -> ${stats.totalEdges}`);
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
