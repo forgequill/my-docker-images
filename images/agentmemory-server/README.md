@@ -4,7 +4,7 @@ This image intentionally follows the upstream `rohitg00/agentmemory` deployment 
 
 ## Upstream components
 
-- AgentMemory: `0.9.40`
+- AgentMemory: `0.9.41`
 - iii engine: `0.25.1`
 - iii SDK: `0.25.1`
 - Runtime base: Wolfi with Node.js 26
@@ -41,6 +41,27 @@ The first build of a new upstream version is published as `UPSTREAM_VERSION-wolf
 ## Runtime data
 
 Persist `/data` for AgentMemory state and the generated HMAC secret. Port `3111` exposes the AgentMemory HTTP service and health endpoint. The image starts with graph extraction, consolidation, auto-compression, and context injection disabled; enable graph extraction and consolidation only after the Headroom path is validated.
+
+## Upgrade to 0.9.41
+
+Upgrade the daemon, CLI and MCP bridge together. The release adds opt-in
+project-scoped graph retrieval, capture deny paths and Codex-turn recovery,
+plus fixes for project graph replacement safety and skipped imports. The
+published package has no runtime dependency changes from 0.9.40. The image
+does not enable Codex-turn capture or change graph scope by default.
+
+Back up `/data` before deployment. Upgrade the daemon before previewing graph
+compaction; use `"repairIndexes": true` when rebuilding a snapshot if lookup
+keys need repair. Retained Codex turns require a compatible worker: pause hooks,
+resolve pending captures and spool files before switching versions, and use a
+separate store if an older worker is required. This image does not enable
+retained-turn capture.
+
+Revalidate all five downstream compatibility patches against the 0.9.41
+package; the image build's exact patch assertions and runtime tests are
+blocking checks.
+
+Upstream: https://github.com/rohitg00/agentmemory/releases/tag/v0.9.41
 
 ## Upgrade to 0.9.40
 
