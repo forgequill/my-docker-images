@@ -16,10 +16,14 @@ if (offline.status !== 0) {
 // 0.9.31 starts Worker Compose as a detached daemon, so the CLI exits 0 once
 // the engine is up. Only a non-zero exit is a startup failure. The entrypoint
 // then holds PID 1 open; unref so this child does not keep Node alive.
-function startServer(graphExtractionEnabled) {
+function startServer(autoExtractEnabled) {
   const child = spawn(entrypoint, [], {
     stdio: "inherit",
-    env: { ...process.env, GRAPH_EXTRACTION_ENABLED: graphExtractionEnabled },
+    env: {
+      ...process.env,
+      GRAPH_EXTRACTION_ENABLED: autoExtractEnabled,
+      AGENTMEMORY_GRAPH_AUTO_EXTRACT: autoExtractEnabled,
+    },
   });
   child.unref();
   return child;
@@ -56,6 +60,49 @@ async function waitForHealth() {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error("agentmemory did not become healthy within 90 seconds");
+}
+
+async function mcpRequest(message, secret) {
+  const response = await fetch(`${baseUrl}/agentmemory/mcp`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify(message),
+  });
+  const body = await response.text();
+  assert.equal(response.status, 200, `MCP ${message.method} must succeed: ${body}`);
+  return JSON.parse(body);
+}
+
+async function checkMcp(secret, expectedVersion) {
+  const initialized = await mcpRequest({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "agentmemory-runtime-smoke", version: "1.0.0" },
+    },
+  }, secret);
+  assert.ok(initialized.result?.serverInfo, "MCP initialize must return serverInfo");
+  assert.equal(initialized.result.serverInfo.version, expectedVersion, "MCP server must report the expected application version");
+  const notification = await fetch(`${baseUrl}/agentmemory/mcp`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+  });
+  assert.equal(notification.status, 202, "MCP initialized notification must be accepted");
+  const listed = await mcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, secret);
+  assert.ok(Array.isArray(listed.result?.tools) && listed.result.tools.length > 0, "MCP tools/list must return tools");
+  console.log(`MCP initialization and tool discovery OK: version=${initialized.result.serverInfo.version}, tools=${listed.result.tools.length}`);
 }
 
 async function status(secret) {
@@ -167,7 +214,7 @@ async function checkGraphGateDisabled(secret) {
     assert.deepEqual([stats.totalNodes, stats.totalEdges], [0, 0], "disabled session stop must leave graph empty");
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  console.log("GRAPH_EXTRACTION_ENABLED=false: automatic extraction left 0 nodes and 0 edges");
+  console.log("AGENTMEMORY_GRAPH_AUTO_EXTRACT=false: automatic extraction left 0 nodes and 0 edges");
   const result = JSON.parse(await call("/agentmemory/graph/extract", secret, { observations: [observation] }));
   assert.equal(result.success, true, "explicit extraction must succeed with the gate disabled");
   assert.ok(result.nodesAdded > 0 && result.edgesAdded > 0, "explicit extraction must write nodes and edges");
@@ -183,7 +230,7 @@ async function checkGraphGateEnabled(secret) {
   while (Date.now() < deadline) {
     const stats = await graphStats(secret);
     if (stats.totalNodes > before.totalNodes && stats.totalEdges > before.totalEdges) {
-      console.log(`GRAPH_EXTRACTION_ENABLED=true: nodes ${before.totalNodes} -> ${stats.totalNodes}, edges ${before.totalEdges} -> ${stats.totalEdges}`);
+      console.log(`AGENTMEMORY_GRAPH_AUTO_EXTRACT=true: nodes ${before.totalNodes} -> ${stats.totalNodes}, edges ${before.totalEdges} -> ${stats.totalEdges}`);
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -198,6 +245,9 @@ try {
   assert.ok(composeFile.includes("/data/state_store.db"), "state must stay on the persistent volume");
   const secret = (await readFile("/data/.hmac", "utf8")).trim();
   if (secret.length < 32) throw new Error("generated HMAC secret is unexpectedly short");
+  const installedVersion = JSON.parse(await readFile("/opt/agentmemory/node_modules/@agentmemory/agentmemory/package.json", "utf8")).version;
+  assert.equal(installedVersion, process.env.AGENTMEMORY_VERSION, "installed AgentMemory package must match the image version");
+  await checkMcp(secret, installedVersion);
   await waitForIndexReady(secret);
 
   const unauthorized = await fetch(`${baseUrl}/agentmemory/search`, {

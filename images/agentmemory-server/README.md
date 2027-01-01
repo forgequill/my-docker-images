@@ -4,7 +4,7 @@ This image intentionally follows the upstream `rohitg00/agentmemory` deployment 
 
 ## Upstream components
 
-- AgentMemory: `0.9.40`
+- AgentMemory: `0.9.41`
 - iii engine: `0.25.1`
 - iii SDK: `0.25.1`
 - Runtime base: Wolfi with Node.js 26
@@ -41,6 +41,30 @@ The first build of a new upstream version is published as `UPSTREAM_VERSION-wolf
 ## Runtime data
 
 Persist `/data` for AgentMemory state and the generated HMAC secret. Port `3111` exposes the AgentMemory HTTP service and health endpoint. The image starts with graph extraction, consolidation, auto-compression, and context injection disabled; enable graph extraction and consolidation only after the Headroom path is validated.
+
+## Upgrade to 0.9.41
+
+Upgrade the daemon, CLI and MCP bridge together. The release adds opt-in
+project-scoped graph retrieval, capture deny paths and Codex-turn recovery,
+plus fixes for project graph replacement safety and skipped imports. The
+published package has no runtime dependency changes from 0.9.40. The image
+does not enable Codex-turn capture or change graph scope by default.
+
+Back up `/data` before deployment. Upgrade the daemon before previewing graph
+compaction; use `"repairIndexes": true` when rebuilding a snapshot if lookup
+keys need repair. Retained Codex turns require a compatible worker: pause hooks,
+resolve pending captures and spool files before switching versions, and use a
+separate store if an older worker is required. This image does not enable
+retained-turn capture.
+
+Upstream now gates session-stop graph extraction with
+`AGENTMEMORY_GRAPH_AUTO_EXTRACT`, which defaults to true. The image sets it to
+false to preserve its previous behavior; `GRAPH_EXTRACTION_ENABLED` remains
+false to keep LLM relation extraction off. Manual extraction remains available.
+The other four downstream patch assertions and the graph behavior runtime smoke
+remain blocking checks.
+
+Upstream: https://github.com/rohitg00/agentmemory/releases/tag/v0.9.41
 
 ## Upgrade to 0.9.40
 
@@ -206,14 +230,17 @@ Before changing embedding providers, back up `/data` and export the AgentMemory 
 
 ## Downstream patches
 
-`patch-graph-extraction-gate.mjs` restores the session-stop guard in AgentMemory 0.9.34 for [upstream issue #1238](https://github.com/rohitg00/agentmemory/issues/1238).
+As of AgentMemory 0.9.41, upstream gates automatic session-stop graph
+extraction with `AGENTMEMORY_GRAPH_AUTO_EXTRACT`. The image sets this to
+`false`, preserving the prior disabled-by-default behavior without the
+downstream graph patch. `GRAPH_EXTRACTION_ENABLED=false` separately keeps
+LLM-based relation extraction off. Manual graph extraction, imports and
+rebuilds remain available.
 
-On the next AgentMemory bump, the patch's version assertion will stop the build. Inspect the new bundles before proceeding.
-
-- If upstream gates structural extraction with `GRAPH_EXTRACTION_ENABLED`, remove the patch, its Dockerfile COPY, RUN and cleanup entries, the bundle smoke assertion, and this patch note. Keep the behavioral checks.
-- If upstream ships a dedicated structural extraction flag, remove the patch and bundle assertion, configure the new flag in the image and compose configuration, and update the behavioral checks.
-- If the issue persists, update the patch's version assertion and revalidate automatic extraction in both modes and manual extraction with the gate off.
-
+The runtime smoke verifies that automatic extraction stays off while manual
+extraction succeeds, then restarts with automatic extraction enabled and
+verifies session-stop extraction. The other four compatibility patches retain
+their strict source and behavior assertions.
 ## Validation
 
 The image build runs `/usr/local/lib/agentmemory/offline-embedding-smoke.mjs` in a `RUN --network=none` layer. The image-specific workflow repeats the test in a disposable container with `--network none` and then checks `/agentmemory/livez`. To run the embedding check locally:

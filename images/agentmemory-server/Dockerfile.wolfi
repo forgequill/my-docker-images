@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-# Wolfi pilot for agentmemory-mcp (AgentMemory 0.9.40 + iii 0.25.1). Stock
+# Wolfi pilot for agentmemory-mcp (AgentMemory 0.9.41 + iii 0.25.1). Stock
 # Wolfi base with the same npm overrides, iii engine, offline model and runtime
 # checks as the Debian line. No glibc, coreutils, dash, native or PCRE2 rebuilds
 # and no package removals, so the scan shows what the Wolfi base ships with the
@@ -11,7 +11,7 @@
 ARG WOLFI_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:65e1acb87a2bf356b92c5f70f3980f03b4bb51dfd483c834e01557525f15c1d9
 ARG III_VERSION=0.25.1
 ARG III_SDK_VERSION=0.25.1
-ARG AGENTMEMORY_VERSION=0.9.40
+ARG AGENTMEMORY_VERSION=0.9.41
 ARG AGENTMEMORY_IMAGE_VERSION=v1
 ARG STATE_VERSION=0.22.22
 ARG HTTP_VERSION=0.22.8
@@ -41,7 +41,6 @@ RUN apk upgrade --available --no-cache \
 WORKDIR /opt/agentmemory
 COPY --chmod=0755 verify-runtime-dependencies.mjs /tmp/verify-runtime-dependencies.mjs
 COPY --chmod=0644 patch-zod-output-limits.mjs /tmp/patch-zod-output-limits.mjs
-COPY --chmod=0644 patch-graph-extraction-gate.mjs /tmp/patch-graph-extraction-gate.mjs
 COPY --chmod=0644 patch-compose-http-bind.mjs /tmp/patch-compose-http-bind.mjs
 COPY --chmod=0644 patch-worker-offline-embeddings.mjs /tmp/patch-worker-offline-embeddings.mjs
 COPY --chmod=0644 patch-vector-state-ready.mjs /tmp/patch-vector-state-ready.mjs
@@ -54,12 +53,11 @@ RUN printf '{"name":"agentmemory-deploy","version":"1.0.0","private":true,"overr
  && node /opt/agentmemory/verify-otel-runtime.mjs \
  && node /opt/agentmemory/verify-otel-runtime.mjs cjs \
  && node /tmp/patch-zod-output-limits.mjs \
- && node /tmp/patch-graph-extraction-gate.mjs \
  && node /tmp/patch-compose-http-bind.mjs \
  && node /tmp/patch-worker-offline-embeddings.mjs \
  && node /tmp/patch-vector-state-ready.mjs \
  && node --input-type=module -e "await import('iii-sdk'); console.log('iii-sdk runtime import OK')" \
- && rm /tmp/patch-graph-extraction-gate.mjs /tmp/verify-runtime-dependencies.mjs /tmp/patch-zod-output-limits.mjs /tmp/patch-compose-http-bind.mjs /tmp/patch-worker-offline-embeddings.mjs /tmp/patch-vector-state-ready.mjs
+ && rm /tmp/verify-runtime-dependencies.mjs /tmp/patch-zod-output-limits.mjs /tmp/patch-compose-http-bind.mjs /tmp/patch-worker-offline-embeddings.mjs /tmp/patch-vector-state-ready.mjs
 
 # Xray: fast-uri 3.1.8 (CVE-2026-110180, -110306, -110095, -110725) is fixed in
 # 3.1.9. Every installed copy in the npm tree must be at the fixed version.
@@ -168,12 +166,14 @@ COPY --chmod=0644 prune-onnx-installer.mjs /tmp/prune-onnx-installer.mjs
 # with installed reverse-dependency guards and a native import.
 RUN node /tmp/prune-onnx-installer.mjs && rm /tmp/prune-onnx-installer.mjs
 
-ENV AGENTMEMORY_III_VERSION=${III_VERSION} \
+ENV AGENTMEMORY_VERSION=${AGENTMEMORY_VERSION} \
+    AGENTMEMORY_III_VERSION=${III_VERSION} \
     AGENTMEMORY_WORKER_BIN_DIR=/opt/agentmemory/workers \
     EMBEDDING_PROVIDER=local \
     AGENTMEMORY_AUTO_COMPRESS=false \
     AGENTMEMORY_INJECT_CONTEXT=false \
     GRAPH_EXTRACTION_ENABLED=false \
+    AGENTMEMORY_GRAPH_AUTO_EXTRACT=false \
     CONSOLIDATION_ENABLED=false \
     TRANSFORMERS_MODEL_PATH=/opt/agentmemory/models \
     TRANSFORMERS_CACHE_DIR=/opt/agentmemory/transformers-cache \
